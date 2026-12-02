@@ -685,13 +685,14 @@
 
       localStorage.setItem(KEY_HUNT, JSON.stringify(huntData));
       syncPiPStats();
-
+      if (!huntData.playDate && huntData.totalMin > 0) huntData.playDate = getDateKey(0);
       if (huntData.playDate) {
         const wData = JSON.parse(localStorage.getItem(KEY_WEEK)) || {};
         wData[huntData.playDate] = huntData.totalMin;
         localStorage.setItem(KEY_WEEK, JSON.stringify(wData));
       }
       renderWeekly();
+
     }
 
     function nowStr(ts = Date.now()) {
