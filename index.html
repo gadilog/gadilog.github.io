@@ -448,13 +448,13 @@
 
           <div class="exp-row">
             <span class="exp-label">開始％：</span>
-            <input class="exp-input" type="text" inputmode="decimal" id="expStartInput" placeholder="例: 12.3456" onkeydown="if(event.key==='Enter') setExpStart()">
+            <input class="exp-input" type="text" inputmode="decimal" id="expStartInput" placeholder="例: 12.34567" onkeydown="if(event.key==='Enter') setExpStart()">
             <button class="exp-btn" style="background:linear-gradient(180deg, #25637a 0%, #174152 100%); border-color:#4aa3c4;" onclick="setExpStart()">開始セット</button>
           </div>
 
           <div class="exp-row" style="margin-bottom:0;">
             <span class="exp-label">現在％：</span>
-            <input class="exp-input" type="text" inputmode="decimal" id="expNowInput" placeholder="例: 25.6789" onkeydown="if(event.key==='Enter') calcExpRate()">
+            <input class="exp-input" type="text" inputmode="decimal" id="expNowInput" placeholder="例: 25.67890" onkeydown="if(event.key==='Enter') calcExpRate()">
             <button class="exp-btn" style="background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374;" onclick="calcExpRate()">計算＆記録</button>
           </div>
 
@@ -1651,12 +1651,12 @@
       if (expSession.active && expSession.startPct !== null) {
         document.getElementById('expDetails').open = true; // ← 計測中なら自動で開く
         if (document.activeElement !== startInput) {
-          startInput.value = expSession.startPct.toFixed(4);
+          startInput.value = expSession.startPct.toFixed(5);
         }
         if (expSession.lastResultHtml) {
           resArea.innerHTML = expSession.lastResultHtml + `<div style="font-size:0.82rem; color:#dcd3c2; margin-top:4px;">（現在の計測経過時間: ${expSession.elapsedMin}分）</div>`;
         } else {
-          resArea.innerHTML = `計測中（開始: <span class="exp-highlight">${expSession.startPct.toFixed(4)}%</span> / 経過: <span class="exp-highlight">${expSession.elapsedMin}分</span>）<br>狩りを進めて現在％を入力し「計算＆記録」を押してください`;
+          resArea.innerHTML = `計測中（開始: <span class="exp-highlight">${expSession.startPct.toFixed(5)}%</span> / 経過: <span class="exp-highlight">${expSession.elapsedMin}分</span>）<br>狩りを進めて現在％を入力し「計算＆記録」を押してください`;
         }
       } else {
         resArea.innerHTML = '開始％を入力して「開始セット」を押してください';
@@ -1676,16 +1676,16 @@
       const input = document.getElementById('expStartInput');
       const rawVal = presetVal !== null ? presetVal : parseExpVal(input.value);
       if (isNaN(rawVal) || rawVal < 0 || rawVal >= 100) {
-        alert('開始％は 0.0000 〜 99.9999 の範囲で入力してください');
+        alert('開始％は 0.00000 〜 99.99999 の範囲で入力してください');
         return;
       }
-      const val = Math.floor(rawVal * 10000 + 1e-9) / 10000;
+      const val = Math.floor(rawVal * 100000 + 1e-9) / 100000;
       expSession = { active: true, startPct: val, elapsedMin: 0, lastResultHtml: '' };
-      input.value = val.toFixed(4);
+      input.value = val.toFixed(5);
       document.getElementById('expNowInput').value = '';
       safeSaveJSON(KEY_EXP, expSession);
       renderExpUI();
-      addLog(`◆ 時給計測開始（開始: ${val.toFixed(4)}%）`);
+      addLog(`◆ 時給計測開始（開始: ${val.toFixed(5)}%）`);
     }
 
     function calcExpRate() {
@@ -1696,15 +1696,15 @@
       const nowInput = document.getElementById('expNowInput');
       const rawVal = parseExpVal(nowInput.value);
       if (isNaN(rawVal) || rawVal < 0 || rawVal >= 100) {
-        alert('現在％は 0.0000 〜 99.9999 の範囲で入力してください');
+        alert('現在％は 0.00000 〜 99.99999 の範囲で入力してください');
         return;
       }
-      // 小数第4位までに揃えて入力欄にも反映（例: 3.333333 -> 3.3333）
-      const nowVal = Math.floor(rawVal * 10000 + 1e-9) / 10000;
-      nowInput.value = nowVal.toFixed(4);
+      // 小数第5位までに揃えて入力欄にも反映（例: 3.333333 -> 3.33333）
+      const nowVal = Math.floor(rawVal * 100000 + 1e-9) / 100000;
+      nowInput.value = nowVal.toFixed(5);
 
       if (nowVal <= expSession.startPct) {
-        if (confirm(`現在％（${nowVal.toFixed(4)}%）が開始％（${expSession.startPct.toFixed(4)}%）以下です。\nレベルアップした場合、この現在％を新しいレベルの「開始％」として再セットしますか？`)) {
+        if (confirm(`現在％（${nowVal.toFixed(5)}%）が開始％（${expSession.startPct.toFixed(5)}%）以下です。\nレベルアップした場合、この現在％を新しいレベルの「開始％」として再セットしますか？`)) {
           setExpStart(nowVal);
         }
         return;
@@ -1717,7 +1717,7 @@
       const gainedPct = nowVal - expSession.startPct;
       const hourlyPct = gainedPct / (expSession.elapsedMin / 60);
       const remPct = 100 - nowVal;
-     const remHoursTotal = remPct / hourlyPct;
+      const remHoursTotal = remPct / hourlyPct;
       let remH = Math.floor(remHoursTotal);
       let remM = Math.round((remHoursTotal - remH) * 60);
       if (remM === 60) {
@@ -1727,12 +1727,12 @@
       const timeStr = remH > 0 ? `約 ${remH}時間 ${remM}分` : `約 ${remM}分`;
 
       expSession.lastResultHtml = `
-        現在時給：<span class="exp-highlight">+${hourlyPct.toFixed(4)}% / h</span>（+${gainedPct.toFixed(4)}% / ${expSession.elapsedMin}分）<br>
-        LvUPまで：<span class="exp-highlight">${timeStr}</span>（残り ${remPct.toFixed(4)}%）
+        現在時給：<span class="exp-highlight">+${hourlyPct.toFixed(5)}% / h</span>（+${gainedPct.toFixed(5)}% / ${expSession.elapsedMin}分）<br>
+        LvUPまで：<span class="exp-highlight">${timeStr}</span>（残り ${remPct.toFixed(5)}%）
       `;
       safeSaveJSON(KEY_EXP, expSession);
       renderExpUI();
-      addLog(`◆ 時給: +${hourlyPct.toFixed(4)}%/h（${nowVal.toFixed(4)}%到達 / LvUPまで${timeStr}）`);
+      addLog(`◆ 時給: +${hourlyPct.toFixed(5)}%/h（${nowVal.toFixed(5)}%到達 / LvUPまで${timeStr}）`);
     }
 
     function resetExpSession() {
