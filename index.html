@@ -104,8 +104,8 @@
     /* メインボタン */
     .btn-main {
       width: 100%;
-      padding: 12px 10px;
-      font-size: 1.15rem;
+      padding: 16px 10px;
+      font-size: 1.2rem;
       letter-spacing: 0.03em;
       background: linear-gradient(180deg, #2f6642 0%, #1f472d 100%);
       border-color: #5ca374;
@@ -162,7 +162,7 @@
     }
 
 
-    .btn-sub { width: 48.5%; padding: 10px 8px; font-size: 1rem; }
+    .btn-sub { width: 48.5%; padding: 14px 8px; font-size: 1.05rem; }
 
     .timer {
       font-family: "Consolas", "Courier New", monospace;
@@ -430,16 +430,13 @@
         <button class="btn-sub" id="pauseBtn" style="background:linear-gradient(180deg, #8a6230 0%, #61431e 100%); border-color:#b88546;" onclick="togglePause()">一時停止</button>
         <button class="btn-sub" id="awayBtn" style="background:linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color:#886bb3;" onclick="goAway()">休止</button>
       </div>
-      <div style="text-align:center; margin-top:10px; background:#0f0d0b; border:1px solid #4a3f2f; padding:9px 8px; border-radius:2px;">
-        <div style="font-size:0.84rem; color:#dcd3c2; margin-bottom:2px;">本日の累計狩り時間</div>
-        <div>
-          <span class="val" id="min" style="font-size:1.65rem;">0 分</span>
-          <span style="font-size:0.95rem; color:#f5efe6; margin-left:8px;">（サイクル：<strong id="cnt" style="color:#facc15;">0 回</strong>）</span>
-        </div>
+      <div style="text-align:center; margin-top:10px; background:#0f0d0b; border:1px solid #4a3f2f; padding:8px; border-radius:2px; font-size:1.05rem; font-weight:bold; color:#facc15;">
+        累計: <span id="min">0 分</span>（<span id="cnt">0 回</span>）
       </div>
-      <div style="text-align:center; font-size:0.86rem; color:#d9f2d0; background:rgba(79, 138, 99, 0.18); border:1px solid #4a7858; padding:7px; border-radius:2px; margin-top:10px;">
-        週間レポートへ自動連携中（朝5時／29時リセット）
-      </div>
+    </div>
+
+    <div style="text-align:center; font-size:0.82rem; color:#bfb5a4; margin:-2px 0 10px;">
+      ※週間レポートへ自動連携中（朝5時／29時リセット）
     </div>
 
     <div class="card">
