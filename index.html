@@ -43,7 +43,6 @@
       body.alert .btn-main { animation: flashBtnMain 0.5s infinite; }
       body.alert .card { border-color: #facc15; }
 
-    /* タブ切り替え */
     .tabs {
       display: flex;
       gap: 6px;
@@ -74,7 +73,6 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* 見出し（明朝体＋明るいゴールド） */
     h1 {
       font-family: "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
       font-size: 1.7rem;
@@ -85,7 +83,6 @@
     }
     .sub { text-align: center; font-size: 0.9rem; color: #dcd3c2; margin-bottom: 14px; }
 
-    /* ウィンドウ枠（クラシック二重線フレーム） */
     .card {
       background: #1c1915;
       padding: 12px 14px;
@@ -97,7 +94,6 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }
 
-    /* ボタン共通 */
     button {
       border: 1px solid rgba(255,255,255,0.25);
       border-radius: 2px;
@@ -109,7 +105,6 @@
     }
     button:active { transform: scale(0.98); }
 
-    /* メインボタン */
     .btn-main {
       width: 100%;
       height: 80px;
@@ -125,7 +120,6 @@
     .title-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
     .title-row h1 { margin: 0; }
 
-    /* PiPボタン＋ホバー注意書き */
     .btn-pip {
       position: relative;
       padding: 6px 12px;
@@ -170,7 +164,6 @@
       }
     }
 
-    /* サブボタン（休止） */
     .btn-sub {
       width: 100%;
       height: 80px;
@@ -244,7 +237,6 @@
       border-top: 1px solid #332a1d;
     }
 
-    /* 時給計算機エリア */
     .exp-row {
       display: flex;
       align-items: center;
@@ -321,7 +313,6 @@
       margin-top: 14px;
     }
 
-    /* 週間グラフ */
     .chart-header { font-size: 0.96rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; color: #f5efe6; font-weight: bold; }
     .chart-box {
       background: #0f0d0b;
@@ -396,7 +387,7 @@
     .total-sub { font-size: 0.9rem; color: #dcd3c2; margin-bottom: 10px; }
     .rank-badge {
       display: inline-block;
-      min-width: 240px; /* ← これを追加（どの称号でも一定の横幅になる） */
+      min-width: 240px;
       padding: 9px 24px;
       border-radius: 2px;
       font-size: 1.4rem;
@@ -407,7 +398,6 @@
     }
     .rank-desc { font-size: 0.94rem; color: #f5efe6; margin-top: 8px; line-height: 1.6; }
 
-    /* 音量スライダー */
     .vol-row {
       display: flex;
       align-items: center;
@@ -600,7 +590,7 @@
   <script>
     const KEY_HUNT = 'godiusData_v2';
 
-    // ===== 安全なストレージ読み書きヘルパー =====
+    // ストレージ読み書きヘルパー
     function safeLoadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -711,7 +701,7 @@
       }
     }
 
-    // ===== バックグラウンド遅延防止用 Web Worker =====
+    // バックグラウンド遅延防止用 Web Worker
     let timerWorker = null;
     try {
       const workerCode = `
@@ -1083,7 +1073,7 @@
 
       document.getElementById('rankDesc').innerText = r.d;
 
-      // ▼ ここから下を追加（過去全データから連続7日間の最高記録を計算） ▼
+      // 過去全データから連続7日間の最高記録を計算
       let bestMins = totalMins;
       const keys = Object.keys(data);
       if (keys.length > 0) {
@@ -1122,7 +1112,6 @@
       }
     }
 
-    // 最前面ミニ小窓（Document Picture-in-Picture）を開く
     async function openPiP(isAuto = false) {
       if (!('documentPictureInPicture' in window)) {
         if (!isAuto) {
@@ -1157,12 +1146,11 @@
             transform-origin: 32px 34px;
             animation: spinHand 12s linear infinite;
           }
-          /* 待機中：狩り開始を表示（初期とスリムの中間の太さ） */
+
           body.idle .sub-row { display: none; }
           body.idle .btn-group { flex: 1; margin: 7px 0; }
           body.idle .btn-main { height: 100%; font-size: 1.04rem; }
 
-          /* 狩り中：狩り開始を隠し、休止ボタンを表示（同じく中間の太さ） */
           body:not(.idle):not(.alert) .btn-main { display: none; }
           body:not(.idle):not(.alert) .btn-group { flex: 1; margin: 7px 0; }
           body:not(.idle):not(.alert) .sub-row { height: 100%; }
@@ -1550,7 +1538,7 @@
       ctx.font = '13px sans-serif';
       ctx.fillText(r.d, 300, 416);
 
-      // ▼ 自己ベスト計算＆描画エリア ▼
+      // 自己ベスト計算＆描画
       let bestMins = totalMins;
       const keys = Object.keys(data);
       if (keys.length > 0) {
@@ -1668,7 +1656,7 @@
 
     let audioCtx = null;
 
-    // 電子音（ピピッ♪）を鳴らす（デフォルト3回）
+    // 電子音
     function playAlarmSound(repeat = 3) {
       if (alarmVol <= 0) return;
       try {
@@ -1709,7 +1697,7 @@
       if (soundOn && alarmVol > 0) playAlarmSound(1);
     }
 
-    // ===== 時給計算機ロジック =====
+    // 時給計算機ロジック
     const rawExp = safeLoadJSON(KEY_EXP, {});
     let expSession = {
       active: Boolean(rawExp.active),
@@ -1772,7 +1760,7 @@
         alert('現在％は 0.00000 〜 99.99999 の範囲で入力してください');
         return;
       }
-      // 小数第5位までに揃えて入力欄にも反映（例: 3.333333 -> 3.33333）
+
       const nowVal = Math.floor(rawVal * 100000 + 1e-9) / 100000;
       nowInput.value = nowVal.toFixed(5);
 
@@ -1890,7 +1878,7 @@
       renderHunt();
     }, 60000);
 
-    // ===== 複数タブ同時起動の防止 =====
+    // 複数タブ同時起動の防止
     if ('BroadcastChannel' in window) {
       const tabChannel = new BroadcastChannel('gadilog_tab_lock');
       tabChannel.postMessage('ping');
@@ -1910,7 +1898,7 @@
       };
     }
 
-    // ===== アラーム中のF5キー誤爆防止（通常時はリロード可） =====
+    // アラーム中のF5キー誤爆防止（通常時はリロード可）
     window.addEventListener('keydown', (e) => {
       if (mode === 'alert' && e.key === 'F5') {
         e.preventDefault();
