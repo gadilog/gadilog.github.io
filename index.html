@@ -744,6 +744,7 @@
           pTimer.innerText = text;
           pTimer.classList.toggle('alert-txt', isAlert);
           pipWin.document.body.classList.toggle('alert', isAlert);
+          pipWin.document.body.classList.toggle('idle', !isAlert && mode === 'idle');
         }
       }
     }
@@ -917,6 +918,8 @@
 
     function goAway() {
       if (document.body.classList.contains('alert')) {
+        mode = 'idle';
+        saveTimerState();
         stopAlert();
         setTimerUI('待機中: 10:00', false);
         return;
@@ -1147,6 +1150,18 @@
             0%, 100% { background: #12100e; border-color: #786342; box-shadow: none; }
             50% { background: #dc2626; border-color: #facc15; box-shadow: inset 0 0 24px #facc15; }
           }
+          /* 待機中：狩り開始を大きく表示 */
+          body.idle .sub-row { display: none; }
+          body.idle .btn-group { flex: 1; margin: 6px 0; }
+          body.idle .btn-main { height: 100%; font-size: 1.05rem; }
+
+          /* 狩り中・一時停止中：狩り開始を隠し、一時停止・休止を大きく表示 */
+          body:not(.idle):not(.alert) .btn-main { display: none; }
+          body:not(.idle):not(.alert) .btn-group { flex: 1; margin: 6px 0; }
+          body:not(.idle):not(.alert) .sub-row { height: 100%; }
+          body:not(.idle):not(.alert) .btn-brk,
+          body:not(.idle):not(.alert) .btn-stop { font-size: 0.95rem; }
+
           body.alert { animation: flashBg 0.5s infinite; cursor: pointer; }
           body.alert .btn-group { margin-bottom: 0; }
           body.alert .btn-stop { position: relative; padding: 6px 2px; }
@@ -1170,6 +1185,7 @@
 
         const isAlertNow = document.body.classList.contains('alert');
         if (isAlertNow) pipWin.document.body.classList.add('alert');
+        else if (mode === 'idle') pipWin.document.body.classList.add('idle');
 
         const pauseLabel = (mode === 'paused') ? '再開' : '一時停止';
         pipWin.document.body.innerHTML = `
