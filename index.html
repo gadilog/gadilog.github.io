@@ -182,7 +182,14 @@
       background: #b91c1c;
       border-color: #fca5a5;
       cursor: pointer;
+      margin-top: 0;
+      padding: 20px 10px;
+      font-size: 1.25rem;
+      line-height: 1.5;
     }
+    body.alert .btn-main { display: none; }
+    body.alert #pauseBtn { display: none; }
+    body.alert #awayBtn { width: 100%; }
 
     .val { font-size: 1.7rem; font-weight: bold; color: #facc15; }
 
@@ -430,7 +437,7 @@
 
     <div class="card" style="display:flex; justify-content:space-between;">
       <button class="btn-sub" id="pauseBtn" style="background:linear-gradient(180deg, #8a6230 0%, #61431e 100%); border-color:#b88546;" onclick="togglePause()">一時停止</button>
-      <button class="btn-sub" style="background:linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color:#886bb3;" onclick="goAway()">休止</button>
+      <button class="btn-sub" id="awayBtn" style="background:linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color:#886bb3;" onclick="goAway()">休止</button>
     </div>
 
     <div class="card">
@@ -614,10 +621,12 @@
     function saveTimerState() {
       if (mode === 'idle') {
         safeRemoveItem(KEY_TIMER);
+        try { sessionStorage.removeItem('gadilog_alive'); } catch (e) {}
       } else {
         safeSaveJSON(KEY_TIMER, {
           mode, endTime, durationSec, creditedMin, pausedRemSec
         });
+        try { sessionStorage.setItem('gadilog_alive', '1'); } catch (e) {}
       }
     }
 
@@ -629,13 +638,27 @@
         return;
       }
 
+      let isSameTabSession = false;
+      try { isSameTabSession = sessionStorage.getItem('gadilog_alive') === '1'; } catch (e) {}
+
+      // アラーム中に「タブを閉じて再起動」した場合は待機中に戻す（F5リロード時はアラーム維持）
+      if (saved.mode === 'alert' && !isSameTabSession) {
+        mode = 'idle';
+        saveTimerState();
+        return;
+      }
+
       mode = saved.mode;
       endTime = saved.endTime;
       durationSec = saved.durationSec || 600;
       creditedMin = saved.creditedMin || 0;
       pausedRemSec = saved.pausedRemSec || 0;
+      try { sessionStorage.setItem('gadilog_alive', '1'); } catch (e) {}
 
-      if (mode === 'paused') {
+      if (mode === 'alert') {
+        setTimerUI('⚠️ 10分経過！修理＆バフ確認！\n▶ クリックで狩り継続', true);
+        updatePauseBtnUI();
+      } else if (mode === 'paused') {
         const mm = String(Math.floor(pausedRemSec / 60)).padStart(2, '0');
         const ss = String(pausedRemSec % 60).padStart(2, '0');
         setTimerUI(`一時停止: ${mm}:${ss}`, false);
@@ -643,8 +666,8 @@
       } else if (mode === 'hunt') {
         updatePauseBtnUI();
         // すでに10分経過していた場合は即座に完了精算、残り時間があれば自動再開
-        runTimer(getRemSec(), '狩り中', '⚠️ 10分経過！修理＆バフ確認！', () => {
-          mode = 'idle';
+        runTimer(getRemSec(), '狩り中', '⚠️ 10分経過！修理＆バフ確認！\n▶ クリックで狩り継続', () => {
+          mode = 'alert';
           saveTimerState();
           updatePauseBtnUI();
           addLog(`■ 狩り10分完了（累計 ${huntData.totalMin}分）`, endTime);
@@ -853,8 +876,8 @@
       huntData.count++;
       mode = 'hunt'; 
       updatePauseBtnUI();
-      runTimer(600, '狩り中', '⚠️ 10分経過！修理＆バフ確認！', () => {
-        mode = 'idle';
+      runTimer(600, '狩り中', '⚠️ 10分経過！修理＆バフ確認！\n▶ クリックで狩り継続', () => {
+        mode = 'alert';
         saveTimerState(); 
         updatePauseBtnUI();
         addLog(`■ 狩り10分完了（累計 ${huntData.totalMin}分）`, endTime);
@@ -863,11 +886,6 @@
     }
 
     function togglePause() {
-      if (document.body.classList.contains('alert')) {
-        goAway();
-        return;
-      }
-
       if (mode === 'hunt') {
         pausedRemSec = getRemSec();
         if (pausedRemSec <= 0) return;
@@ -880,12 +898,15 @@
         updatePauseBtnUI();
         addLog(`∥ 一時停止（残り ${mm}:${ss}）`);
       } else if (mode === 'paused') {
+        if (autoPipOn && 'documentPictureInPicture' in window && (!pipWin || pipWin.closed)) {
+          openPiP(true);
+        }
         mode = 'hunt';
         saveTimerState();
         updatePauseBtnUI();
         addLog('▶ 狩り再開');
-        runTimer(pausedRemSec, '狩り中', '⚠️ 10分経過！修理＆バフ確認！', () => {
-          mode = 'idle';
+        runTimer(pausedRemSec, '狩り中', '⚠️ 10分経過！修理＆バフ確認！\n▶ クリックで狩り継続', () => {
+          mode = 'alert';
           saveTimerState();
           updatePauseBtnUI();
           addLog(`■ 狩り10分完了（累計 ${huntData.totalMin}分）`, endTime);
@@ -1126,14 +1147,12 @@
             0%, 100% { background: #12100e; border-color: #786342; box-shadow: none; }
             50% { background: #dc2626; border-color: #facc15; box-shadow: inset 0 0 24px #facc15; }
           }
-          @keyframes flashBtn {
-            0%, 100% { filter: brightness(1); }
-            50% { background: #facc15; color: #12100e; border-color: #ffffff; text-shadow: none; }
-          }
           body.alert { animation: flashBg 0.5s infinite; }
-          body.alert .btn-main { animation: flashBtn 0.5s infinite; }
+          body.alert .btn-main { display: none; }
+          body.alert .btn-brk { display: none; }
+          body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.35; font-size: 0.86rem; margin-bottom: 4px; }
           .timer { font-family: "Consolas", "Courier New", monospace; text-align: center; font-size: 1.15rem; font-weight: bold; color: #fbbf24; padding: 5px 2px; border: 1px solid #6b593e; border-radius: 2px; background: #0f0d0b; white-space: nowrap; }
-          .timer.alert-txt { color: #ffffff; background: #dc2626; border-color: #fca5a5; cursor: pointer; font-size: 0.82rem; letter-spacing: -0.02em;}
+          .timer.alert-txt { color: #ffffff; background: #dc2626; border-color: #fca5a5; cursor: pointer; }
           .btn-group { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
           button { border: 1px solid rgba(255,255,255,0.25); border-radius: 2px; font-weight: bold; cursor: pointer; color: #ffffff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85); transition: 0.1s; }
           button:active { transform: scale(0.98); }
@@ -1168,6 +1187,9 @@
           if (e.target.classList.contains('alert-txt')) startHunt();
         };
         pipWin.addEventListener('pagehide', () => { pipWin = null; });
+        pipWin.addEventListener('keydown', (e) => {
+          if (mode === 'alert' && e.key === 'F5') e.preventDefault();
+        });
 
       } catch (err) {
         if (!isAuto) alert('ミニ小窓を開けませんでした: ' + err.message);
@@ -1836,6 +1858,24 @@
         }
       };
     }
+
+    // ===== アラーム中のF5キー誤爆防止（通常時はリロード可） =====
+    window.addEventListener('keydown', (e) => {
+      if (mode === 'alert' && e.key === 'F5') {
+        e.preventDefault();
+        const sub = document.getElementById('pipSubText');
+        if (sub) {
+          sub.innerText = '⚠️ アラーム中です！ゲーム画面をクリックしてからF5を押してください';
+          sub.style.color = '#facc15';
+          sub.style.fontWeight = 'bold';
+          setTimeout(() => {
+            updateAutoPipUI();
+            sub.style.color = '';
+            sub.style.fontWeight = '';
+          }, 3000);
+        }
+      }
+    });
 
   </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f4f8f332272b497ca2c44d73eaba094b"}'></script><!-- End Cloudflare Web Analytics -->
