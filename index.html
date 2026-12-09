@@ -171,7 +171,6 @@
       letter-spacing: 0.04em;
       font-weight: bold;
       color: #fbbf24;
-      margin-top: 10px;
       padding: 9px 8px;
       border: 1px solid #6b593e;
       border-radius: 2px;
@@ -182,14 +181,18 @@
       background: #b91c1c;
       border-color: #fca5a5;
       cursor: pointer;
-      margin-top: 0;
       padding: 20px 10px;
       font-size: 1.25rem;
       line-height: 1.5;
     }
+    .card .btn-main { margin-top: 10px; }
     body.alert .btn-main { display: none; }
     body.alert #pauseBtn { display: none; }
     body.alert #awayBtn { width: 100%; }
+
+    .sub-btns { display: flex; justify-content: space-between; margin-top: 10px; }
+    body.idle .sub-btns { display: none; }
+    body:not(.idle):not(.alert) .btn-main { display: none; }
 
     .val { font-size: 1.7rem; font-weight: bold; color: #facc15; }
 
@@ -406,7 +409,7 @@
     }
   </style>
 </head>
-<body>
+<body class="idle">
 
   <div class="tabs">
     <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">タイマー</button>
@@ -421,8 +424,12 @@
     <div class="sub" id="pipSubText">狩り開始で小窓が自動起動（ゲームはウィンドウモード推奨）</div>
 
     <div class="card">
-      <button class="btn-main" onclick="startHunt()">狩り開始（10分）</button>
       <div class="timer" id="timer" onclick="if(this.classList.contains('alert-txt')) startHunt()">待機中: 10:00</div>
+      <button class="btn-main" onclick="startHunt()">狩り開始（10分）</button>
+      <div class="sub-btns">
+        <button class="btn-sub" id="pauseBtn" style="background:linear-gradient(180deg, #8a6230 0%, #61431e 100%); border-color:#b88546;" onclick="togglePause()">一時停止</button>
+        <button class="btn-sub" id="awayBtn" style="background:linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color:#886bb3;" onclick="goAway()">休止</button>
+      </div>
       <div style="text-align:center; margin-top:10px; background:#0f0d0b; border:1px solid #4a3f2f; padding:9px 8px; border-radius:2px;">
         <div style="font-size:0.84rem; color:#dcd3c2; margin-bottom:2px;">本日の累計狩り時間</div>
         <div>
@@ -433,11 +440,6 @@
       <div style="text-align:center; font-size:0.86rem; color:#d9f2d0; background:rgba(79, 138, 99, 0.18); border:1px solid #4a7858; padding:7px; border-radius:2px; margin-top:10px;">
         週間レポートへ自動連携中（朝5時／29時リセット）
       </div>
-    </div>
-
-    <div class="card" style="display:flex; justify-content:space-between;">
-      <button class="btn-sub" id="pauseBtn" style="background:linear-gradient(180deg, #8a6230 0%, #61431e 100%); border-color:#b88546;" onclick="togglePause()">一時停止</button>
-      <button class="btn-sub" id="awayBtn" style="background:linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color:#886bb3;" onclick="goAway()">休止</button>
     </div>
 
     <div class="card">
@@ -737,6 +739,7 @@
       el.innerText = text;
       el.classList.toggle('alert-txt', isAlert);
       document.body.classList.toggle('alert', isAlert);
+      document.body.classList.toggle('idle', !isAlert && mode === 'idle');
 
       if (pipWin && !pipWin.closed) {
         const pTimer = pipWin.document.getElementById('pipTimer');
