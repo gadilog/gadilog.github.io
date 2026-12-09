@@ -1147,7 +1147,7 @@
             0%, 100% { background: #12100e; border-color: #786342; box-shadow: none; }
             50% { background: #dc2626; border-color: #facc15; box-shadow: inset 0 0 24px #facc15; }
           }
-          body.alert { animation: flashBg 0.5s infinite; }
+          body.alert { animation: flashBg 0.5s infinite; cursor: pointer; }
           body.alert .btn-main { display: none; }
           body.alert .btn-brk { display: none; }
           body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.35; font-size: 0.86rem; margin-bottom: 4px; }
@@ -1183,8 +1183,12 @@
         pipWin.document.getElementById('pipStartBtn').onclick = () => startHunt();
         pipWin.document.getElementById('pipPauseBtn').onclick = () => togglePause();
         pipWin.document.getElementById('pipStopBtn').onclick = () => goAway();
-        pipWin.document.getElementById('pipTimer').onclick = (e) => {
-          if (e.target.classList.contains('alert-txt')) startHunt();
+
+        // アラーム中は「休止ボタン以外」のどこをクリックしても再始動
+        pipWin.document.body.onclick = (e) => {
+          if (!pipWin.document.body.classList.contains('alert')) return;
+          if (e.target.closest('#pipStopBtn')) return; // 休止ボタンなら何もしない（goAwayに任せる）
+          startHunt();
         };
         pipWin.addEventListener('pagehide', () => { pipWin = null; });
         pipWin.addEventListener('keydown', (e) => {
