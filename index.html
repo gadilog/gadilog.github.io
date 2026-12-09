@@ -777,11 +777,17 @@
       }
     }
 
+    function formatPiPStats() {
+      const m = String(huntData.totalMin).padStart(4, ' ');
+      const c = String(huntData.count).padStart(3, ' ');
+      return `累計:${m}分（${c}回）`;
+    }
+
     function syncPiPStats() {
       if (pipWin && !pipWin.closed) {
         const pStatsText = pipWin.document.getElementById('pipStatsText');
         if (pStatsText) {
-          pStatsText.innerText = `累計: ${huntData.totalMin}分（${huntData.count}回）`;
+          pStatsText.textContent = formatPiPStats();
         }
       }
     }
@@ -1180,7 +1186,7 @@
           .btn-main { width: 100%; padding: 6px 4px; font-size: 0.96rem; background: linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color: #5ca374; white-space: nowrap; }
           .sub-row { display: flex; }
           .btn-stop { width: 100%; padding: 4px 2px; font-size: 0.82rem; background: linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color: #886bb3; white-space: nowrap; }
-          .stats { text-align: center; font-size: 0.82rem; color: #facc15; font-weight: bold; background: #0f0d0b; border: 1px solid #4a3f2f; padding: 3px 2px; border-radius: 2px; white-space: nowrap; }
+          .stats { text-align: center; font-size: 0.82rem; color: #facc15; font-weight: bold; background: #0f0d0b; border: 1px solid #4a3f2f; padding: 3px 2px; border-radius: 2px; white-space: pre; font-variant-numeric: tabular-nums; }
         `;
         pipWin.document.head.appendChild(style);
 
@@ -1213,7 +1219,7 @@
               <button class="btn-stop" id="pipStopBtn">休止</button>
             </div>
           </div>
-          <div class="stats" id="pipStats"><span id="pipStatsText">累計: ${huntData.totalMin}分（${huntData.count}回）</span></div>
+          <div class="stats" id="pipStats"><span id="pipStatsText">${formatPiPStats()}</span></div>
         `;
 
         pipWin.document.getElementById('pipStartBtn').onclick = () => startHunt();
