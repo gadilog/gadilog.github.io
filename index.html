@@ -656,7 +656,7 @@
       try { sessionStorage.setItem('gadilog_alive', '1'); } catch (e) {}
 
       if (mode === 'alert') {
-        setTimerUI('⚠️ 10分経過！修理＆バフ確認！\n▶ クリックで狩り継続', true);
+        setTimerUI('⚠️ 10分経過！修理＆バフ確認\n▶ クリックで狩り継続', true);
         updatePauseBtnUI();
       } else if (mode === 'paused') {
         const mm = String(Math.floor(pausedRemSec / 60)).padStart(2, '0');
@@ -666,7 +666,7 @@
       } else if (mode === 'hunt') {
         updatePauseBtnUI();
         // すでに10分経過していた場合は即座に完了精算、残り時間があれば自動再開
-        runTimer(getRemSec(), '狩り中', '⚠️ 10分経過！修理＆バフ確認！\n▶ クリックで狩り継続', () => {
+        runTimer(getRemSec(), '狩り中', '⚠️ 10分経過！修理＆バフ確認\n▶ クリックで狩り継続', () => {
           mode = 'alert';
           saveTimerState();
           updatePauseBtnUI();
@@ -876,7 +876,7 @@
       huntData.count++;
       mode = 'hunt'; 
       updatePauseBtnUI();
-      runTimer(600, '狩り中', '⚠️ 10分経過！修理＆バフ確認！\n▶ クリックで狩り継続', () => {
+      runTimer(600, '狩り中', '⚠️ 10分経過！修理＆バフ確認\n▶ クリックで狩り継続', () => {
         mode = 'alert';
         saveTimerState(); 
         updatePauseBtnUI();
@@ -905,7 +905,7 @@
         saveTimerState();
         updatePauseBtnUI();
         addLog('▶ 狩り再開');
-        runTimer(pausedRemSec, '狩り中', '⚠️ 10分経過！修理＆バフ確認！\n▶ クリックで狩り継続', () => {
+        runTimer(pausedRemSec, '狩り中', '⚠️ 10分経過！修理＆バフ確認\n▶ クリックで狩り継続', () => {
           mode = 'alert';
           saveTimerState();
           updatePauseBtnUI();
@@ -1148,9 +1148,13 @@
             50% { background: #dc2626; border-color: #facc15; box-shadow: inset 0 0 24px #facc15; }
           }
           body.alert { animation: flashBg 0.5s infinite; cursor: pointer; }
+          body.alert .btn-group { margin-bottom: 0; }
+          body.alert .btn-stop { position: relative; padding: 6px 2px; }
+          body.alert .btn-stop::after { content: ""; position: absolute; left: -10px; right: -10px; top: 0; bottom: -10px; }
           body.alert .btn-main { display: none; }
           body.alert .btn-brk { display: none; }
-          body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.35; font-size: 0.86rem; margin-bottom: 4px; }
+          body.alert .stats { display: none; }
+          body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.35; font-size: 0.92rem; margin-bottom: 4px; }
           .timer { font-family: "Consolas", "Courier New", monospace; text-align: center; font-size: 1.15rem; font-weight: bold; color: #fbbf24; padding: 5px 2px; border: 1px solid #6b593e; border-radius: 2px; background: #0f0d0b; white-space: nowrap; }
           .timer.alert-txt { color: #ffffff; background: #dc2626; border-color: #fca5a5; cursor: pointer; }
           .btn-group { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
@@ -1184,10 +1188,16 @@
         pipWin.document.getElementById('pipPauseBtn').onclick = () => togglePause();
         pipWin.document.getElementById('pipStopBtn').onclick = () => goAway();
 
-        // アラーム中は「休止ボタン以外」のどこをクリックしても再始動
+        // アラーム中は「休止ボタンの上端より上」なら続行、「それより下」なら休止
         pipWin.document.body.onclick = (e) => {
           if (!pipWin.document.body.classList.contains('alert')) return;
-          if (e.target.closest('#pipStopBtn')) return; // 休止ボタンなら何もしない（goAwayに任せる）
+          if (e.target.closest('#pipStopBtn')) return; // 休止ボタン自体はgoAway()が動くので何もしない
+
+          const stopBtn = pipWin.document.getElementById('pipStopBtn');
+          if (stopBtn && e.clientY >= stopBtn.getBoundingClientRect().top) {
+            goAway(); // 休止ボタンの横や下の余白を押したときは「休止」にする
+            return;
+          }
           startHunt();
         };
         pipWin.addEventListener('pagehide', () => { pipWin = null; });
