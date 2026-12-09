@@ -656,7 +656,7 @@
       try { sessionStorage.setItem('gadilog_alive', '1'); } catch (e) {}
 
       if (mode === 'alert') {
-        setTimerUI('⚠️ 10分経過！修理＆バフ確認\n▶ クリックで狩り継続', true);
+        setTimerUI('⚠️ 10分経過！\n▶ クリックで継続', true);
         updatePauseBtnUI();
       } else if (mode === 'paused') {
         const mm = String(Math.floor(pausedRemSec / 60)).padStart(2, '0');
@@ -666,7 +666,7 @@
       } else if (mode === 'hunt') {
         updatePauseBtnUI();
         // すでに10分経過していた場合は即座に完了精算、残り時間があれば自動再開
-        runTimer(getRemSec(), '狩り中', '⚠️ 10分経過！修理＆バフ確認\n▶ クリックで狩り継続', () => {
+        runTimer(getRemSec(), '狩り中', '⚠️ 10分経過！\n▶ クリックで継続', () => {
           mode = 'alert';
           saveTimerState();
           updatePauseBtnUI();
@@ -876,7 +876,7 @@
       huntData.count++;
       mode = 'hunt'; 
       updatePauseBtnUI();
-      runTimer(600, '狩り中', '⚠️ 10分経過！修理＆バフ確認\n▶ クリックで狩り継続', () => {
+      runTimer(600, '狩り中', '⚠️ 10分経過！\n▶ クリックで継続', () => {
         mode = 'alert';
         saveTimerState(); 
         updatePauseBtnUI();
@@ -905,7 +905,7 @@
         saveTimerState();
         updatePauseBtnUI();
         addLog('▶ 狩り再開');
-        runTimer(pausedRemSec, '狩り中', '⚠️ 10分経過！修理＆バフ確認\n▶ クリックで狩り継続', () => {
+        runTimer(pausedRemSec, '狩り中', '⚠️ 10分経過！\n▶ クリックで継続', () => {
           mode = 'alert';
           saveTimerState();
           updatePauseBtnUI();
@@ -1154,7 +1154,7 @@
           body.alert .btn-main { display: none; }
           body.alert .btn-brk { display: none; }
           body.alert .stats { display: none; }
-          body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.35; font-size: 0.92rem; margin-bottom: 4px; }
+          body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.4; font-size: 1.15rem; margin-bottom: 4px; }
           .timer { font-family: "Consolas", "Courier New", monospace; text-align: center; font-size: 1.15rem; font-weight: bold; color: #fbbf24; padding: 5px 2px; border: 1px solid #6b593e; border-radius: 2px; background: #0f0d0b; white-space: nowrap; }
           .timer.alert-txt { color: #ffffff; background: #dc2626; border-color: #fca5a5; cursor: pointer; }
           .btn-group { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
