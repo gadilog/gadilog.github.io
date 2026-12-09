@@ -31,6 +31,14 @@
         0%, 100% { filter: brightness(1); }
         50% { background: #facc15; color: #12100e; border-color: #ffffff; text-shadow: none; box-shadow: 0 0 18px #facc15; }
       }
+      @keyframes spinHand {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      body:not(.idle):not(.alert) .clock-hand {
+        transform-origin: 32px 34px;
+        animation: spinHand 12s linear infinite;
+      }
       body.alert { animation: flash 0.5s infinite; }
       body.alert .btn-main { animation: flashBtnMain 0.5s infinite; }
       body.alert .card { border-color: #facc15; }
@@ -162,12 +170,12 @@
       }
     }
 
-    /* サブボタン（一時停止・休止） */
+    /* サブボタン（休止） */
     .btn-sub {
-      width: 48.5%;
+      width: 100%;
       height: 80px;
       padding: 0 8px;
-      font-size: 1.25rem;
+      font-size: 1.35rem;
     }
 
     .win-bar {
@@ -203,10 +211,8 @@
     }
     .card .btn-main { margin-top: 10px; }
     body.alert .btn-main { display: none; }
-    body.alert #pauseBtn { display: none; }
-    body.alert #awayBtn { width: 100%; }
 
-    .sub-btns { display: flex; justify-content: space-between; margin-top: 10px; }
+    .sub-btns { margin-top: 10px; }
     body.idle .sub-btns { display: none; }
     body:not(.idle):not(.alert) .btn-main { display: none; }
 
@@ -441,14 +447,14 @@
 
     <div class="card">
       <div class="win-bar">
-        <svg viewBox="0 0 64 64" width="20" height="20" style="display:block;">
+        <svg viewBox="0 0 64 64" width="26" height="26" style="display:block;">
           <defs>
             <linearGradient id="winG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
             <linearGradient id="winB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
           </defs>
           <g transform="rotate(35 32 34)"><rect x="29" y="4" width="6" height="5" rx="1" fill="url(#winG)"/><rect x="27" y="1" width="10" height="4" rx="1.5" fill="url(#winG)"/></g>
           <circle cx="32" cy="34" r="22" fill="#0f0d0b" stroke="url(#winG)" stroke-width="4.5"/>
-          <path d="M32 34 L45 21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+          <path class="clock-hand" d="M32 34 L45 21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
           <polygon points="32,3 36.5,11 36.5,46 27.5,46 27.5,11" fill="url(#winB)" stroke="#334155" stroke-width="0.8"/>
           <line x1="32" y1="5" x2="32" y2="45" stroke="#64748b" stroke-width="1"/>
           <circle cx="32" cy="34" r="4.2" fill="url(#winG)" stroke="#12100e" stroke-width="1"/>
@@ -460,7 +466,6 @@
       <div class="timer" id="timer" onclick="if(this.classList.contains('alert-txt')) startHunt()">待機中: 10:00</div>
       <button class="btn-main" onclick="startHunt()">狩り開始（10分）</button>
       <div class="sub-btns">
-        <button class="btn-sub" id="pauseBtn" style="background:linear-gradient(180deg, #8a6230 0%, #61431e 100%); border-color:#b88546;" onclick="togglePause()">一時停止</button>
         <button class="btn-sub" id="awayBtn" style="background:linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color:#886bb3;" onclick="goAway()">休止</button>
       </div>
       <div style="text-align:center; margin-top:10px; background:#0f0d0b; border:1px solid #4a3f2f; padding:8px; border-radius:2px; font-size:1.05rem; font-weight:bold; color:#facc15;">
@@ -653,7 +658,7 @@
       playDate: typeof rawHunt.playDate === 'string' ? rawHunt.playDate : undefined
     };
 
-    let timer = null, mode = 'idle', endTime = 0, durationSec = 600, creditedMin = 0, pausedRemSec = 0;
+    let timer = null, mode = 'idle', endTime = 0, durationSec = 600, creditedMin = 0;
     let pipWin = null;
 
     const KEY_TIMER = 'godiusTimerState_v1';
@@ -664,7 +669,7 @@
         try { sessionStorage.removeItem('gadilog_alive'); } catch (e) {}
       } else {
         safeSaveJSON(KEY_TIMER, {
-          mode, endTime, durationSec, creditedMin, pausedRemSec
+          mode, endTime, durationSec, creditedMin
         });
         try { sessionStorage.setItem('gadilog_alive', '1'); } catch (e) {}
       }
@@ -692,24 +697,15 @@
       endTime = saved.endTime;
       durationSec = saved.durationSec || 600;
       creditedMin = saved.creditedMin || 0;
-      pausedRemSec = saved.pausedRemSec || 0;
       try { sessionStorage.setItem('gadilog_alive', '1'); } catch (e) {}
 
       if (mode === 'alert') {
         setTimerUI('⚠️ 10分経過！\n▶ クリックで継続', true);
-        updatePauseBtnUI();
-      } else if (mode === 'paused') {
-        const mm = String(Math.floor(pausedRemSec / 60)).padStart(2, '0');
-        const ss = String(pausedRemSec % 60).padStart(2, '0');
-        setTimerUI(`一時停止: ${mm}:${ss}`, false);
-        updatePauseBtnUI();
       } else if (mode === 'hunt') {
-        updatePauseBtnUI();
         // すでに10分経過していた場合は即座に完了精算、残り時間があれば自動再開
         runTimer(getRemSec(), '狩り中', '⚠️ 10分経過！\n▶ クリックで継続', () => {
           mode = 'alert';
           saveTimerState();
-          updatePauseBtnUI();
           addLog(`■ 狩り10分完了（累計 ${huntData.totalMin}分）`, endTime);
         }, true);
       }
@@ -761,16 +757,6 @@
       if (n === 2) renderWeekly();
     }
 
-    function updatePauseBtnUI() {
-      const isPaused = (mode === 'paused');
-      const label = isPaused ? '再開' : '一時停止';
-      const btn = document.getElementById('pauseBtn');
-      if (btn) btn.innerText = label;
-      if (pipWin && !pipWin.closed) {
-        const pBtn = pipWin.document.getElementById('pipPauseBtn');
-        if (pBtn) pBtn.innerText = label;
-      }
-    }
 
     function setTimerUI(text, isAlert) {
       const el = document.getElementById('timer');
@@ -781,8 +767,9 @@
 
       if (pipWin && !pipWin.closed) {
         const pTimer = pipWin.document.getElementById('pipTimer');
-        if (pTimer) {
-          pTimer.innerText = text;
+        const pTimerText = pipWin.document.getElementById('pipTimerText');
+        if (pTimer && pTimerText) {
+          pTimerText.innerText = text;
           pTimer.classList.toggle('alert-txt', isAlert);
           pipWin.document.body.classList.toggle('alert', isAlert);
           pipWin.document.body.classList.toggle('idle', !isAlert && mode === 'idle');
@@ -792,9 +779,9 @@
 
     function syncPiPStats() {
       if (pipWin && !pipWin.closed) {
-        const pStats = pipWin.document.getElementById('pipStats');
-        if (pStats) {
-          pStats.innerText = `累計: ${huntData.totalMin}分（${huntData.count}回）`;
+        const pStatsText = pipWin.document.getElementById('pipStatsText');
+        if (pStatsText) {
+          pStatsText.innerText = `累計: ${huntData.totalMin}分（${huntData.count}回）`;
         }
       }
     }
@@ -841,15 +828,13 @@
     }
 
     function settle() {
-      if (mode === 'hunt' || mode === 'paused') {
+      if (mode === 'hunt') {
         if (creditedMin > 0 && creditedMin < 10) {
           addLog(`▲ 途中切り上げ（＋${creditedMin}分 / 累計 ${huntData.totalMin}分）`);
         }
       }
       mode = 'idle';
       saveTimerState();
-      pausedRemSec = 0;
-      updatePauseBtnUI();
     }
 
     function runTimer(sec, label, endMsg, cb, keepCredited = false) {
@@ -899,7 +884,7 @@
       if (autoPipOn && 'documentPictureInPicture' in window && (!pipWin || pipWin.closed)) {
         openPiP(true);
       }
-      if (mode === 'hunt' || mode === 'paused') settle();
+      if (mode === 'hunt') settle();
 
       const todayKey = getDateKey(0);
       if (huntData.playDate && huntData.playDate !== todayKey) {
@@ -917,44 +902,12 @@
       huntData.playDate = todayKey;
       huntData.count++;
       mode = 'hunt'; 
-      updatePauseBtnUI();
       runTimer(600, '狩り中', '⚠️ 10分経過！\n▶ クリックで継続', () => {
         mode = 'alert';
         saveTimerState(); 
-        updatePauseBtnUI();
         addLog(`■ 狩り10分完了（累計 ${huntData.totalMin}分）`, endTime);
       });
       saveTimerState();
-    }
-
-    function togglePause() {
-      if (mode === 'hunt') {
-        pausedRemSec = getRemSec();
-        if (pausedRemSec <= 0) return;
-        stopTick();
-        mode = 'paused';
-        saveTimerState();
-        const mm = String(Math.floor(pausedRemSec / 60)).padStart(2, '0');
-        const ss = String(pausedRemSec % 60).padStart(2, '0');
-        setTimerUI(`一時停止: ${mm}:${ss}`, false);
-        updatePauseBtnUI();
-        addLog(`∥ 一時停止（残り ${mm}:${ss}）`);
-      } else if (mode === 'paused') {
-        if (autoPipOn && 'documentPictureInPicture' in window && (!pipWin || pipWin.closed)) {
-          openPiP(true);
-        }
-        mode = 'hunt';
-        saveTimerState();
-        updatePauseBtnUI();
-        addLog('▶ 狩り再開');
-        runTimer(pausedRemSec, '狩り中', '⚠️ 10分経過！\n▶ クリックで継続', () => {
-          mode = 'alert';
-          saveTimerState();
-          updatePauseBtnUI();
-          addLog(`■ 狩り10分完了（累計 ${huntData.totalMin}分）`, endTime);
-        }, true);
-        saveTimerState();
-      }
     }
 
     function goAway() {
@@ -1019,7 +972,6 @@
       resetExpSession(); 
       mode = 'idle';
       saveTimerState();
-      updatePauseBtnUI();
       setTimerUI('待機中: 10:00', false);
       renderHunt();
     }
@@ -1191,35 +1143,43 @@
             0%, 100% { background: #12100e; border-color: #786342; box-shadow: none; }
             50% { background: #dc2626; border-color: #facc15; box-shadow: inset 0 0 24px #facc15; }
           }
-          /* 待機中：狩り開始を大きく表示 */
+          @keyframes spinHand {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          body:not(.idle):not(.alert) .clock-hand {
+            transform-origin: 32px 34px;
+            animation: spinHand 12s linear infinite;
+          }
+          /* 待機中：狩り開始を表示（初期とスリムの中間の太さ） */
           body.idle .sub-row { display: none; }
-          body.idle .btn-group { flex: 1; margin: 6px 0; }
-          body.idle .btn-main { height: 100%; font-size: 1.05rem; }
+          body.idle .btn-group { flex: 1; margin: 7px 0; }
+          body.idle .btn-main { height: 100%; font-size: 1.04rem; }
 
-          /* 狩り中・一時停止中：狩り開始を隠し、一時停止・休止を大きく表示 */
+          /* 狩り中：狩り開始を隠し、休止ボタンを表示（同じく中間の太さ） */
           body:not(.idle):not(.alert) .btn-main { display: none; }
-          body:not(.idle):not(.alert) .btn-group { flex: 1; margin: 6px 0; }
+          body:not(.idle):not(.alert) .btn-group { flex: 1; margin: 7px 0; }
           body:not(.idle):not(.alert) .sub-row { height: 100%; }
-          body:not(.idle):not(.alert) .btn-brk,
-          body:not(.idle):not(.alert) .btn-stop { font-size: 0.95rem; }
+          body:not(.idle):not(.alert) .btn-stop { font-size: 1.04rem; }
 
           body.alert { animation: flashBg 0.5s infinite; cursor: pointer; }
           body.alert .btn-group { margin-bottom: 0; }
           body.alert .btn-stop { position: relative; padding: 6px 2px; }
           body.alert .btn-stop::after { content: ""; position: absolute; left: -10px; right: -10px; top: 0; bottom: -10px; }
+
           body.alert .btn-main { display: none; }
-          body.alert .btn-brk { display: none; }
           body.alert .stats { display: none; }
-          body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.4; font-size: 1.15rem; margin-bottom: 4px; }
-          .timer { font-family: "Consolas", "Courier New", monospace; text-align: center; font-size: 1.15rem; font-weight: bold; color: #fbbf24; padding: 5px 2px; border: 1px solid #6b593e; border-radius: 2px; background: #0f0d0b; white-space: nowrap; }
+          body.alert .pip-timer-icon { display: none; }
+          body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.4; font-size: 1.15rem; padding: 5px 4px; margin-bottom: 4px; }
+          .timer { position: relative; display: flex; align-items: center; justify-content: center; font-family: "Consolas", "Courier New", monospace; text-align: center; font-size: 1.12rem; font-weight: bold; color: #fbbf24; padding: 9px 4px; border: 1px solid #6b593e; border-radius: 2px; background: #0f0d0b; white-space: nowrap; }
+          .pip-timer-icon { position: absolute; left: 12px; }
           .timer.alert-txt { color: #ffffff; background: #dc2626; border-color: #fca5a5; cursor: pointer; }
           .btn-group { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
           button { border: 1px solid rgba(255,255,255,0.25); border-radius: 2px; font-weight: bold; cursor: pointer; color: #ffffff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85); transition: 0.1s; }
           button:active { transform: scale(0.98); }
           .btn-main { width: 100%; padding: 6px 4px; font-size: 0.96rem; background: linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color: #5ca374; white-space: nowrap; }
-          .sub-row { display: flex; gap: 6px; }
-          .btn-brk { flex: 1; padding: 4px 2px; font-size: 0.82rem; background: linear-gradient(180deg, #8a6230 0%, #61431e 100%); border-color: #b88546; white-space: nowrap; }
-          .btn-stop { flex: 1; padding: 4px 2px; font-size: 0.82rem; background: linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color: #886bb3; white-space: nowrap; }
+          .sub-row { display: flex; }
+          .btn-stop { width: 100%; padding: 4px 2px; font-size: 0.82rem; background: linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color: #886bb3; white-space: nowrap; }
           .stats { text-align: center; font-size: 0.82rem; color: #facc15; font-weight: bold; background: #0f0d0b; border: 1px solid #4a3f2f; padding: 3px 2px; border-radius: 2px; white-space: nowrap; }
         `;
         pipWin.document.head.appendChild(style);
@@ -1228,21 +1188,35 @@
         if (isAlertNow) pipWin.document.body.classList.add('alert');
         else if (mode === 'idle') pipWin.document.body.classList.add('idle');
 
-        const pauseLabel = (mode === 'paused') ? '再開' : '一時停止';
         pipWin.document.body.innerHTML = `
-          <div class="timer ${isAlertNow ? 'alert-txt' : ''}" id="pipTimer">${document.getElementById('timer').innerText}</div>
+          <div class="timer ${isAlertNow ? 'alert-txt' : ''}" id="pipTimer">
+            <svg class="pip-timer-icon" viewBox="0 0 64 64" width="24" height="24" style="flex-shrink:0;">
+              <defs>
+                <linearGradient id="pipG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+                <linearGradient id="pipB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+              </defs>
+              <g transform="rotate(35 32 34)"><rect x="29" y="4" width="6" height="5" rx="1" fill="url(#pipG)"/><rect x="27" y="1" width="10" height="4" rx="1.5" fill="url(#pipG)"/></g>
+              <circle cx="32" cy="34" r="22" fill="#0f0d0b" stroke="url(#pipG)" stroke-width="4.5"/>
+              <path class="clock-hand" d="M32 34 L45 21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="32,3 36.5,11 36.5,46 27.5,46 27.5,11" fill="url(#pipB)" stroke="#334155" stroke-width="0.8"/>
+              <line x1="32" y1="5" x2="32" y2="45" stroke="#64748b" stroke-width="1"/>
+              <circle cx="32" cy="34" r="4.2" fill="url(#pipG)" stroke="#12100e" stroke-width="1"/>
+              <rect x="21" y="45" width="22" height="4.5" rx="2" fill="url(#pipG)" stroke="#451a03" stroke-width="0.8"/>
+              <rect x="29.5" y="49.5" width="5" height="9" fill="#92400e" stroke="url(#pipG)" stroke-width="1"/>
+              <circle cx="32" cy="60" r="3" fill="url(#pipG)"/>
+            </svg>
+            <span id="pipTimerText">${document.getElementById('timer').innerText}</span>
+          </div>
           <div class="btn-group">
             <button class="btn-main" id="pipStartBtn">狩り開始（10分）</button>
             <div class="sub-row">
-              <button class="btn-brk" id="pipPauseBtn">${pauseLabel}</button>
               <button class="btn-stop" id="pipStopBtn">休止</button>
             </div>
           </div>
-          <div class="stats" id="pipStats">累計: ${huntData.totalMin}分（${huntData.count}回）</div>
+          <div class="stats" id="pipStats"><span id="pipStatsText">累計: ${huntData.totalMin}分（${huntData.count}回）</span></div>
         `;
 
         pipWin.document.getElementById('pipStartBtn').onclick = () => startHunt();
-        pipWin.document.getElementById('pipPauseBtn').onclick = () => togglePause();
         pipWin.document.getElementById('pipStopBtn').onclick = () => goAway();
 
         // アラーム中は「休止ボタンの上端より上」なら続行、「それより下」なら休止
