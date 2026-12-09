@@ -510,9 +510,17 @@
           自動起動：ON
         </button>
       </div>
-    </div>
 
-    <button style="width:100%; padding:11px; font-size:0.95rem; background:#7f1d1d; border-color:#dc2626; margin-top:4px;" onclick="resetHunt()">本日の記録をすべてリセット</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #332a1d;">
+        <div>
+          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">本日の記録リセット</div>
+          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">本日の回数・ログ・時給計測をすべて初期化</div>
+        </div>
+        <button onclick="resetHunt()" style="padding:8px 14px; font-size:0.92rem; background:#7f1d1d; border-color:#dc2626; color:#ffffff; flex-shrink:0;">
+          リセット
+        </button>
+      </div>
+    </div>
   </div>
   <div class="view" id="view2">
     <div class="title-row">
