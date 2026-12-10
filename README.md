@@ -1,6 +1,6 @@
 # ガディログ
 
-MMORPG『GODIUS』向けのブラウザ完結型タイマー・プレイ記録ツールです。
+MMORPG『GODIUS: Eternal War』向けのブラウザ完結型タイマー・プレイ記録ツールです。
 
 - URL: https://gadilog.github.io
 - 外部通信不要の単一HTML構成のため、ページを保存（Ctrl+S）してローカル環境で単体起動することも可能です。
