@@ -1710,7 +1710,7 @@
       const startInput = document.getElementById('expStartInput');
       const resArea = document.getElementById('expResultArea');
       if (expSession.active && expSession.startPct !== null) {
-        document.getElementById('expDetails').open = true; // ← 計測中なら自動で開く
+        document.getElementById('expDetails').open = true;
         if (document.activeElement !== startInput) {
           startInput.value = expSession.startPct.toFixed(5);
         }
