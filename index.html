@@ -515,13 +515,15 @@
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">アラーム</div>
+          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">10分完了アラーム</div>
           <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">電子音3回（※小窓かこの画面が見えている場合）</div>
+          <div style="font-size:0.78rem; color:#facc15; margin-top:2px;">※小窓選択中のキー誤操作警告音は常時鳴ります</div>
         </div>
         <button id="soundBtn" onclick="toggleSound()" style="padding:8px 14px; font-size:0.92rem; background:#2b251d; border-color:#786342; color:#dcd3c2; flex-shrink:0;">
-          アラーム音：OFF
+          完了音：OFF
         </button>
       </div>
+
       <div class="vol-row">
         <span>音量：</span>
         <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="30" oninput="onVolumeInput(this.value)" onchange="onVolumeChange(this.value)">
@@ -1137,6 +1139,7 @@
             0%, 100% { background: #12100e; border-color: #786342; box-shadow: none; }
             50% { background: #dc2626; border-color: #facc15; box-shadow: inset 0 0 24px #facc15; }
           }
+
           @keyframes spinHand {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -1174,6 +1177,46 @@
           .sub-row { display: flex; }
           .btn-stop { width: 100%; padding: 4px 2px; font-size: 0.82rem; background: linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color: #886bb3; white-space: nowrap; }
           .stats { text-align: center; font-size: 0.82rem; color: #facc15; font-weight: bold; background: #0f0d0b; border: 1px solid #4a3f2f; padding: 3px 2px 3px 8px; border-radius: 2px; white-space: pre; font-variant-numeric: tabular-nums; }
+          @keyframes keyWarnFlash {
+            0%, 40% {
+              background: rgba(250, 204, 21, 0.95);
+              color: #12100e;
+              box-shadow: inset 0 0 30px #dc2626, 0 0 25px #facc15;
+            }
+            20%, 60% {
+              background: rgba(220, 38, 38, 0.95);
+              color: #ffffff;
+              box-shadow: inset 0 0 30px #facc15, 0 0 25px #ef4444;
+            }
+            100% {
+              background: rgba(18, 16, 14, 0.92);
+              color: #facc15;
+              box-shadow: none;
+            }
+          }
+          .focus-guide {
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 16, 14, 0.92);
+            color: #facc15;
+            border: 3px solid #facc15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.92rem;
+            font-weight: bold;
+            line-height: 1.4;
+            padding: 6px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.12s;
+            z-index: 99;
+          }
+          body.key-warn .focus-guide {
+            opacity: 1;
+            animation: keyWarnFlash 0.7s ease-out;
+          }
         `;
         pipWin.document.head.appendChild(style);
 
@@ -1207,26 +1250,44 @@
             </div>
           </div>
           <div class="stats" id="pipStats"><span id="pipStatsText">${formatPiPStats()}</span></div>
+          <div class="focus-guide">⚠️ 小窓が選択中です！<br>ゲームをクリックしてください</div>
         `;
 
         pipWin.document.getElementById('pipStartBtn').onclick = () => startHunt();
         pipWin.document.getElementById('pipStopBtn').onclick = () => goAway();
 
-        // アラーム中は「休止ボタンの上端より上」なら続行、「それより下」なら休止
         pipWin.document.body.onclick = (e) => {
           if (!pipWin.document.body.classList.contains('alert')) return;
-          if (e.target.closest('#pipStopBtn')) return; // 休止ボタン自体はgoAway()が動くので何もしない
+          if (e.target.closest('#pipStopBtn')) return;
 
           const stopBtn = pipWin.document.getElementById('pipStopBtn');
           if (stopBtn && e.clientY >= stopBtn.getBoundingClientRect().top) {
-            goAway(); // 休止ボタンの横や下の余白を押したときは「休止」にする
+            goAway();
             return;
           }
           startHunt();
         };
         pipWin.addEventListener('pagehide', () => { pipWin = null; });
+
+        let warnTimer = null;
         pipWin.addEventListener('keydown', (e) => {
-          if (mode === 'alert' && e.key === 'F5') e.preventDefault();
+          if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+          e.preventDefault();
+          if (e.repeat) return;
+
+          playFocusWarnSound();
+
+          const pBody = pipWin.document.body;
+          pBody.classList.remove('key-warn');
+          void pBody.offsetWidth;
+          pBody.classList.add('key-warn');
+
+          clearTimeout(warnTimer);
+          warnTimer = setTimeout(() => {
+            if (pipWin && !pipWin.closed) {
+              pipWin.document.body.classList.remove('key-warn');
+            }
+          }, 1400);
         });
 
       } catch (err) {
@@ -1685,6 +1746,30 @@
       } catch (e) {}
     }
 
+    function playFocusWarnSound() {
+      if (alarmVol <= 0) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const gainPeak = (alarmVol / 100) * 0.45;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(gainPeak, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.13);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
     function onVolumeInput(val) {
       alarmVol = parseInt(val, 10);
       document.getElementById('volVal').innerText = alarmVol + '%';
@@ -1841,12 +1926,12 @@
       const btn = document.getElementById('soundBtn');
       if (!btn) return;
       if (soundOn) {
-        btn.innerText = 'アラーム音：ON';
+        btn.innerText = '完了音：ON';
         btn.style.background = 'linear-gradient(180deg, #2f6642 0%, #1f472d 100%)';
         btn.style.borderColor = '#5ca374';
         btn.style.color = '#ffffff';
       } else {
-        btn.innerText = 'アラーム音：OFF';
+        btn.innerText = '完了音：OFF';
         btn.style.background = '#2b251d';
         btn.style.borderColor = '#786342';
         btn.style.color = '#dcd3c2';
