@@ -150,7 +150,6 @@
     }
     .btn-pip:hover::after { opacity: 1; }
 
-    /* スマホ幅（480px以下）の時は吹き出しが画面外にはみ出さないよう折り返す */
     @media (max-width: 480px) {
       .btn-pip::after {
         right: auto;
@@ -211,7 +210,6 @@
 
     .val { font-size: 1.7rem; font-weight: bold; color: #facc15; }
 
-    /* 時給計算機の折りたたみ見出し */
     .exp-summary {
       list-style: none;
       cursor: pointer;
@@ -420,7 +418,6 @@
       color: #facc15;
     }
 
-    /* ランキング追跡カード用スタイル */
     .rk-tabs {
       display: flex;
       gap: 6px;
@@ -503,7 +500,6 @@
       color: #dcd3c2;
     }
 
-    /* 入力エリアと結果エリアの視覚分離 */
     .rk-result-box {
       margin-top: 10px;
       padding-top: 10px;
@@ -1352,7 +1348,6 @@
 
       document.getElementById('rankDesc').innerText = r.d;
 
-      // 過去全データから連続7日間の最高記録を計算
       let bestMins = totalMins;
       const keys = Object.keys(data);
       if (keys.length > 0) {
@@ -1573,7 +1568,6 @@
       }
     }
 
-    // 週間グラフ＆ランクのレポート画像を生成してPNGダウンロード
     function saveWeeklyImage() {
       const data = safeLoadJSON(KEY_WEEK, {});
       const canvas = document.createElement('canvas');
@@ -1604,7 +1598,6 @@
       ctx.strokeStyle = '#2b2419';
       ctx.strokeRect(21, 21, 558, 453);
 
-      // タイトル文字とアイコンを横並びで中央配置
       ctx.font = 'bold 22px serif';
       const titleText = 'ガディログ 週間プレイレポート';
       const iconSize = 26;
@@ -1613,7 +1606,6 @@
       const totalTitleW = iconSize + gap + textW;
       const startX = 300 - totalTitleW / 2;
 
-      // 剣時計アイコンをCanvas上に描画
       ctx.save();
       ctx.translate(startX, 34);
       const s = iconSize / 64;
@@ -1629,7 +1621,6 @@
       bGrad.addColorStop(0.5, '#ffffff');
       bGrad.addColorStop(1, '#94a3b8');
 
-      // 背景枠
       ctx.fillStyle = '#1c1915';
       ctx.strokeStyle = '#786342';
       ctx.lineWidth = 2;
@@ -1638,7 +1629,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // 懐中時計の竜頭
       ctx.save();
       ctx.translate(32, 34);
       ctx.rotate((35 * Math.PI) / 180);
@@ -1650,7 +1640,6 @@
       ctx.fill();
       ctx.restore();
 
-      // 時計本体と針
       ctx.fillStyle = '#0f0d0b';
       ctx.strokeStyle = gGrad;
       ctx.lineWidth = 4.5;
@@ -1667,7 +1656,6 @@
       ctx.lineTo(45, 21);
       ctx.stroke();
 
-      // 剣の刀身
       ctx.fillStyle = bGrad;
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 0.8;
@@ -1688,7 +1676,6 @@
       ctx.lineTo(32, 45);
       ctx.stroke();
 
-      // 中心の留め具・鍔・柄・柄頭
       ctx.fillStyle = gGrad;
       ctx.strokeStyle = '#12100e';
       ctx.lineWidth = 1;
@@ -1716,7 +1703,6 @@
       ctx.fill();
       ctx.restore();
 
-      // タイトル文字を描画
       ctx.fillStyle = '#eab308';
       ctx.textAlign = 'left';
       ctx.fillText('ガディログ 週間プレイレポート', startX + iconSize + gap, 55);
@@ -1876,7 +1862,6 @@
       ctx.font = '13px sans-serif';
       ctx.fillText(r.d, 300, 416);
 
-      // 自己ベスト計算＆描画
       let bestMins = totalMins;
       const keys = Object.keys(data);
       if (keys.length > 0) {
@@ -1994,7 +1979,6 @@
 
     let audioCtx = null;
 
-    // 電子音
     function playAlarmSound(repeat = 3) {
       if (alarmVol <= 0) return;
       try {
@@ -2059,7 +2043,6 @@
       if (soundOn && alarmVol > 0) playAlarmSound(1);
     }
 
-    // 時給計算機ロジック
     const rawExp = safeLoadJSON(KEY_EXP, {});
     let expSession = {
       active: Boolean(rawExp.active),
@@ -2227,7 +2210,6 @@
       if (soundOn) playAlarmSound(1);
     }
 
-    // 初期表示時にボタン状態を反映
     updateSoundUI();
     updateAutoPipUI();
 
@@ -2278,7 +2260,6 @@
       }
     });
 
-    // ランキング追跡ロジック（メイン・サブ2枠 × ライバル最大2人）
     const KEY_RANK = 'godiusRankTrack_v1';
     function getDefaultSlotName(idx) {
       return idx === 0 ? 'あなたのメインキャラ' : 'あなたのサブキャラ';
@@ -2516,7 +2497,6 @@
       sw1.classList.toggle('active', rankStore.graphTarget === 1);
       sw2.classList.toggle('active', rankStore.graphTarget === 2);
 
-      // 判定エリア更新
       const judgeEl = document.getElementById('rkJudgeArea');
       if (slot.records.length === 0) {
         judgeEl.innerHTML = 'あなたの順位と相手の順位（1人または2人）を入力して記録してください';
@@ -2536,7 +2516,6 @@
         judgeEl.innerHTML = msgs.join('<br>');
       }
 
-      // グラフ描画（全履歴対応・ピーク＆最新値表示付き折れ線グラフ）
       const graphEl = document.getElementById('rkGraphArea');
       graphEl.innerHTML = '';
       const targetKey = rankStore.graphTarget === 1 ? 'r1' : 'r2';
@@ -2581,7 +2560,7 @@
 
         let svgHtml = `
           <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" style="display:block; overflow:visible;">
-            <!-- 補助線と縦軸目盛り -->
+
             <line x1="${leftX}" y1="${topY}" x2="${rightX}" y2="${topY}" stroke="#2b2419" stroke-width="1" />
             <line x1="${leftX}" y1="${midY}" x2="${rightX}" y2="${midY}" stroke="#6b593e" stroke-width="1" stroke-dasharray="4 3" />
             <line x1="${leftX}" y1="${botY}" x2="${rightX}" y2="${botY}" stroke="#2b2419" stroke-width="1" />
@@ -2591,7 +2570,6 @@
             <text x="${leftX - 5}" y="${midY + 3}" text-anchor="end" fill="#9c9283" font-size="10">0</text>
             <text x="${leftX - 5}" y="${botY + 3}" text-anchor="end" fill="${lineColor}" font-size="10" font-weight="bold">-${maxAbs}</text>
 
-            <!-- 横軸の開始日・最新日・件数 -->
             <text x="${leftX}" y="${H - 3}" text-anchor="start" fill="#bdb3a2" font-size="10">${firstDate}</text>
             <text x="${(leftX + rightX) / 2}" y="${H - 3}" text-anchor="middle" fill="#9c9283" font-size="10">全${pts.length}回推移</text>
             <text x="${rightX}" y="${H - 3}" text-anchor="end" fill="#bdb3a2" font-size="10">${lastDate}</text>
@@ -2612,7 +2590,6 @@
           `;
         }
 
-        // ドットと特別ラベル（ピーク・最新）の描画
         pts.forEach(p => {
           const isLast = p.idx === lastIdx;
           const isFirst = p.idx === 0;
@@ -2643,7 +2620,6 @@
         graphEl.innerHTML = svgHtml;
       }
 
-      // 履歴リスト表示（新しい順）
       const histEl = document.getElementById('rkHistArea');
       if (slot.records.length === 0) {
         histEl.innerHTML = '<div style="color:#9c9283;">履歴はまだありません</div>';
