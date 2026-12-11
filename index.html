@@ -419,6 +419,214 @@
       font-weight: bold;
       color: #facc15;
     }
+
+    /* ランキング追跡カード用スタイル */
+    .rk-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .rk-tab {
+      flex: 1;
+      padding: 8px 6px;
+      font-size: 0.88rem;
+      background: #0f0d0b;
+      color: #bdb3a2;
+      border: 1px solid #4a3f2f;
+      border-radius: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* メインキャラ（赤系）・サブキャラ（青系）の色分け */
+    .rk-tab.main-tab.active {
+      background: linear-gradient(180deg, #5c1d1d 0%, #3b1212 100%);
+      color: #fecaca;
+      border-color: #ef4444;
+      box-shadow: inset 0 0 8px rgba(239, 68, 68, 0.35);
+    }
+    .rk-tab.sub-tab.active {
+      background: linear-gradient(180deg, #1e3a5f 0%, #13253d 100%);
+      color: #bfdbfe;
+      border-color: #3b82f6;
+      box-shadow: inset 0 0 8px rgba(59, 130, 246, 0.35);
+    }
+
+    .rk-char-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .rk-input-sm {
+      padding: 7px 8px;
+      font-size: 0.88rem;
+      border-radius: 2px;
+      border: 1px solid #6b593e;
+      background: #0f0d0b;
+      color: #ffffff;
+      min-width: 0;
+    }
+    .rk-num {
+      width: 4.8em;
+      flex-shrink: 0;
+      font-family: "Consolas", "Courier New", monospace;
+      text-align: right;
+    }
+    .rk-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .rk-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: #dcd3c2;
+    }
+    .rk-line-lbl {
+      width: 6.4em;
+      flex-shrink: 0;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .rk-name-box {
+      width: 11.5em;
+      max-width: 100%;
+      flex: 1;
+    }
+    .rk-unit {
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      color: #dcd3c2;
+    }
+
+    /* 入力エリアと結果エリアの視覚分離 */
+    .rk-result-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #4a3f2f;
+    }
+    .rk-judge {
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      padding: 8px 10px;
+      border-radius: 2px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #f5efe6;
+      margin-bottom: 8px;
+    }
+    .rk-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      color: #dcd3c2;
+    }
+    .rk-rival-sw {
+      display: flex;
+      gap: 4px;
+    }
+    .rk-sw-btn {
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      background: #1a1714;
+      color: #dcd3c2;
+      border: 1px solid #6b593e;
+      max-width: 8.5em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rk-sw-btn.sw1.active {
+      background: #16323a;
+      color: #67e8f9;
+      border-color: #67e8f9;
+    }
+    .rk-sw-btn.sw2.active {
+      background: #2e1d3b;
+      color: #c084fc;
+      border-color: #c084fc;
+    }
+    .rk-graph {
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      border-radius: 2px;
+      padding: 10px 6px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      height: 150px;
+      gap: 4px;
+      position: relative;
+    }
+    .rk-zero-line {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      border-top: 1px dashed #6b593e;
+      pointer-events: none;
+    }
+    .rk-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1;
+    }
+    .rk-half-top, .rk-half-bot {
+      width: 100%;
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .rk-half-top { justify-content: flex-end; }
+    .rk-half-bot { justify-content: flex-start; }
+    .rk-bar {
+      width: 70%;
+      max-width: 28px;
+      transition: height 0.3s ease;
+    }
+    .rk-bar.chase {
+      background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+      border-radius: 2px 2px 0 0;
+    }
+    .rk-bar.lead {
+      background: linear-gradient(180deg, #06b6d4 0%, #22d3ee 100%);
+      border-radius: 0 0 2px 2px;
+    }
+    .rk-diff-txt {
+      font-size: 0.72rem;
+      font-weight: bold;
+      white-space: nowrap;
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+    .rk-date-txt {
+      font-size: 0.72rem;
+      color: #bdb3a2;
+      white-space: nowrap;
+    }
+    .rk-hist {
+      max-height: 110px;
+      overflow-y: auto;
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      padding: 8px 10px;
+      border-radius: 2px;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #dcd3c2;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body class="idle">
@@ -468,6 +676,87 @@
     </div>
 
     <div class="card">
+      <details id="rankDetails">
+        <summary class="exp-summary">
+          <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ ランキング追跡</span>
+          <span class="exp-toggle-icon"></span>
+        </summary>
+
+        <div class="exp-body">
+          <div class="rk-tabs">
+            <button class="rk-tab main-tab active" id="rkTab0" onclick="switchRankSlot(0)">あなたのメインキャラ</button>
+            <button class="rk-tab sub-tab" id="rkTab1" onclick="switchRankSlot(1)">あなたのサブキャラ</button>
+          </div>
+
+          <div class="rk-char-row" style="justify-content:flex-end;">
+            <span style="font-size:0.76rem; color:#bfb5a4; margin-right:auto;">※端末内にのみ保存（外部送信なし）</span>
+            <button style="background:#264d36; border-color:#4f8a63; padding:5px 10px; font-size:0.78rem; white-space:nowrap;" onclick="dlRankTxt()">TXT保存</button>
+            <button style="background:#7f1d1d; border-color:#dc2626; padding:5px 8px; font-size:0.78rem; white-space:nowrap;" onclick="resetRankSlot()">リセット</button>
+          </div>
+
+          <div class="rk-grid">
+            <div class="rk-line">
+              <span class="rk-line-lbl" style="color:#facc15;">あなた　　：</span>
+              <input class="rk-input-sm rk-num" type="text" inputmode="numeric" id="rkMyRank" placeholder="順位">
+              <span class="rk-unit">位</span>
+              <input class="rk-input-sm" style="flex:1;" type="text" id="rkMemo" placeholder="現在Lv・経験値・狩り時間（任意）" onchange="saveRankMeta()">
+            </div>
+
+            <div class="rk-line">
+              <span class="rk-line-lbl" style="color:#67e8f9;">ライバルA ：</span>
+              <input class="rk-input-sm rk-num" type="text" inputmode="numeric" id="rkRival1Rank" placeholder="順位">
+              <span class="rk-unit">位</span>
+              <input class="rk-input-sm" style="flex:1;" type="text" id="rkRival1Name" placeholder="相手のLv・名前・備考（任意）" onchange="saveRankMeta()">
+            </div>
+
+            <div class="rk-line">
+              <span class="rk-line-lbl" style="color:#c084fc;">ライバルB ：</span>
+              <input class="rk-input-sm rk-num" type="text" inputmode="numeric" id="rkRival2Rank" placeholder="順位">
+              <span class="rk-unit">位</span>
+              <input class="rk-input-sm" style="flex:1;" type="text" id="rkRival2Name" placeholder="2人目のLv・備考（空欄OK）" onchange="saveRankMeta()">
+            </div>
+          </div>
+
+          <button style="width:100%; padding:10px; font-size:0.95rem; background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374;" onclick="addRankRecord()">
+            順位を記録＆差を判定
+          </button>
+
+          <div class="rk-result-box">
+            <div class="rk-judge" id="rkJudgeArea">
+              あなたの順位と相手の順位（1人または2人）を入力して記録してください
+            </div>
+
+            <div class="rk-chart-head">
+              <span>◆ 順位差の推移（上＝リード / 下＝追い上げ）</span>
+              <div class="rk-rival-sw">
+                <button class="rk-sw-btn sw1 active" id="rkSw1" onclick="switchRankGraphTarget(1)">ライバルA</button>
+                <button class="rk-sw-btn sw2" id="rkSw2" onclick="switchRankGraphTarget(2)">ライバルB</button>
+              </div>
+            </div>
+
+            <div class="rk-graph" id="rkGraphArea">
+              <div class="rk-zero-line"></div>
+            </div>
+
+            <div class="rk-hist" id="rkHistArea"></div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 活動ログ</span>
+        <button style="background:#264d36; border-color:#4f8a63; padding:6px 14px; font-size:0.92rem;" onclick="dlTxt()">TXT保存</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input class="memo-input" style="flex:1; width:auto;" type="text" id="memo" placeholder="自由メモ（記録や出来事など）" onkeydown="if(event.key==='Enter') saveMemo()">
+        <button style="padding:0 20px; font-size:0.95rem; background:linear-gradient(180deg, #3b5278 0%, #263652 100%); border-color:#6b8cc2;" onclick="saveMemo()">追記</button>
+      </div>
+      <div class="log" id="logArea"></div>
+    </div>
+
+    <div class="card">
       <details id="expDetails">
         <summary class="exp-summary">
           <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 時給計算機</span>
@@ -499,17 +788,6 @@
       </details>
     </div>
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 活動ログ</span>
-        <button style="background:#264d36; border-color:#4f8a63; padding:6px 14px; font-size:0.92rem;" onclick="dlTxt()">出力</button>
-      </div>
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <input class="memo-input" style="flex:1; width:auto;" type="text" id="memo" placeholder="自由メモ（記録や出来事など）" onkeydown="if(event.key==='Enter') saveMemo()">
-        <button style="padding:0 20px; font-size:0.95rem; background:linear-gradient(180deg, #3b5278 0%, #263652 100%); border-color:#6b8cc2;" onclick="saveMemo()">追記</button>
-      </div>
-      <div class="log" id="logArea"></div>
-    </div>
     <div class="card" style="padding:14px 16px;">
       <div style="font-size:0.95rem; color:#f5efe6; font-weight:bold; margin-bottom:10px;">◆ 設定</div>
 
@@ -888,7 +1166,7 @@
         let backupMsg = '';
         if (huntData.logs && huntData.logs.length > 0) {
           safeSaveJSON(KEY_PREV, huntData);
-          backupMsg = ' / 前回ログ退避済・出力可';
+          backupMsg = ' / 前回ログ退避済・TXT保存可';
         }
         const prevDate = huntData.playDate;
         const prevMin = huntData.totalMin;
@@ -1702,7 +1980,7 @@
         let backupMsg = '';
         if (huntData.logs && huntData.logs.length > 0) {
           safeSaveJSON(KEY_PREV, huntData);
-          backupMsg = '（前回ログは退避済・出力ボタンで保存可）';
+          backupMsg = '（前回ログは退避済・TXT保存ボタンで保存可）';
         }
         huntData = { count: 0, totalMin: 0, logs: [`★ 29時（朝5時）経過により自動リセット${backupMsg}`], playDate: todayKey };
       }
@@ -1999,6 +2277,392 @@
         }
       }
     });
+
+    // ランキング追跡ロジック（メイン・サブ2枠 × ライバル最大2人）
+    const KEY_RANK = 'godiusRankTrack_v1';
+    function getDefaultSlotName(idx) {
+      return idx === 0 ? 'あなたのメインキャラ' : 'あなたのサブキャラ';
+    }
+
+    function getSlotPlaceholder(idx) {
+      return idx === 0 ? 'メインキャラ名を入力' : 'サブキャラ名を入力';
+    }
+
+    function createEmptyRankSlot(idx) {
+      return {
+        name: '',
+        myMemo: '',
+        r1Name: '',
+        r2Name: '',
+        records: []
+      };
+    }
+
+    const rawRankStore = safeLoadJSON(KEY_RANK, {});
+    let rankStore = {
+      activeSlot: [0, 1].includes(rawRankStore.activeSlot) ? rawRankStore.activeSlot : 0,
+      graphTarget: [1, 2].includes(rawRankStore.graphTarget) ? rawRankStore.graphTarget : 1,
+      slots: Array.isArray(rawRankStore.slots) && rawRankStore.slots.length >= 2
+        ? [0, 1].map(i => {
+            const s = rawRankStore.slots[i];
+            const defName = getDefaultSlotName(i);
+            const rawName = typeof s?.name === 'string' ? s.name.trim() : '';
+            const cleanName = (!rawName || rawName === `キャラ${i + 1}` || rawName === defName) ? '' : rawName;
+            const rawMyMemo = typeof s?.myMemo === 'string' ? s.myMemo.trim() : '';
+            const rawR1 = typeof s?.r1Name === 'string' ? s.r1Name.trim() : '';
+            const rawR2 = typeof s?.r2Name === 'string' ? s.r2Name.trim() : '';
+            return {
+              name: cleanName,
+              myMemo: rawMyMemo,
+              r1Name: (!rawR1 || rawR1 === '相手1' || rawR1 === 'ライバルA') ? '' : rawR1,
+              r2Name: (!rawR2 || rawR2 === '相手2' || rawR2 === 'ライバルB') ? '' : rawR2,
+              records: Array.isArray(s?.records) ? s.records : []
+            };
+          })
+        : [createEmptyRankSlot(0), createEmptyRankSlot(1)]
+    };
+
+    function saveRankStore() {
+      safeSaveJSON(KEY_RANK, rankStore);
+    }
+
+    function getCurrentRankSlot() {
+      return rankStore.slots[rankStore.activeSlot];
+    }
+
+    function getDisplaySlotName(idx) {
+      const s = rankStore.slots[idx];
+      return (s && s.name) ? s.name : getDefaultSlotName(idx);
+    }
+
+    function getDisplayRivalName(slot, num) {
+      const base = num === 1 ? 'ライバルA' : 'ライバルB';
+      const memo = num === 1 ? slot.r1Name : slot.r2Name;
+      return memo ? `${base}【${memo}】` : base;
+    }
+
+    function saveRankMeta() {
+      const slot = getCurrentRankSlot();
+      slot.myMemo = document.getElementById('rkMemo').value.trim();
+      slot.r1Name = document.getElementById('rkRival1Name').value.trim();
+      slot.r2Name = document.getElementById('rkRival2Name').value.trim();
+      saveRankStore();
+      renderRankUI();
+    }
+
+    function switchRankSlot(idx) {
+      rankStore.activeSlot = idx;
+      saveRankStore();
+      document.getElementById('rkMyRank').value = '';
+      document.getElementById('rkRival1Rank').value = '';
+      document.getElementById('rkRival2Rank').value = '';
+      document.getElementById('rkMemo').value = '';
+      renderRankUI();
+    }
+
+    function switchRankGraphTarget(target) {
+      rankStore.graphTarget = target;
+      saveRankStore();
+      renderRankUI();
+    }
+
+    function parseRankInt(str) {
+      const half = String(str).trim()
+        .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[位,\s]/g, '');
+      if (!/^\d+$/.test(half)) return NaN;
+      return parseInt(half, 10);
+    }
+
+    function formatDiffJudge(label, prevDiff, currDiff, rivalColor = '#67e8f9') {
+      if (currDiff === 0) {
+        return `👑 <strong>${label}</strong> と <span style="color:#ffffff;font-weight:bold;">同順位（0位差）</span> に並びました！`;
+      }
+      const isLead = currDiff > 0;
+      const absCurr = Math.abs(currDiff);
+
+      if (prevDiff === null || prevDiff === undefined) {
+        return isLead
+          ? `👑 <strong>${label}</strong> に <span style="color:#facc15;font-weight:bold;">${absCurr}位リード</span> 中です`
+          : `🔥 <strong>${label}</strong> まで <span style="color:${rivalColor};font-weight:bold;">あと ${absCurr}位差</span> です`;
+      }
+
+      const delta = currDiff - prevDiff;
+      if (prevDiff < 0 && currDiff > 0) {
+        return `👑 <strong>${label}</strong> を <span style="color:#facc15;font-weight:bold;">逆転！</span>（現在 ${absCurr}位リード）`;
+      }
+      if (prevDiff > 0 && currDiff < 0) {
+        return `💥 <strong>${label}</strong> に <span style="color:#f87171;font-weight:bold;">逆転されました</span>（現在 ${absCurr}位差で追い上げ）`;
+      }
+
+      if (isLead) {
+        if (delta > 0) return `👑 <strong>${label}</strong> とのリードが <span style="color:#facc15;font-weight:bold;">+${delta}位拡大</span>（現在 ${absCurr}位リード）`;
+        if (delta < 0) return `⚠️ <strong>${label}</strong> が <span style="color:#fbbf24;font-weight:bold;">${Math.abs(delta)}位接近</span>（残り ${absCurr}位リード）`;
+        return `👑 <strong>${label}</strong> とのリード維持（現在 ${absCurr}位リード）`;
+      } else {
+        if (delta > 0) return `🔥 <strong>${label}</strong> との差が <span style="color:${rivalColor};font-weight:bold;">${delta}位縮まりました！</span>（あと ${absCurr}位差）`;
+        if (delta < 0) return `⚠️ <strong>${label}</strong> との差が <span style="color:#f87171;font-weight:bold;">${Math.abs(delta)}位開きました</span>（現在 ${absCurr}位差）`;
+        return `◆ <strong>${label}</strong> との差はキープ（現在 ${absCurr}位差）`;
+      }
+    }
+
+    function addRankRecord() {
+      const myVal = parseRankInt(document.getElementById('rkMyRank').value);
+      const r1Val = parseRankInt(document.getElementById('rkRival1Rank').value);
+      const r2Val = parseRankInt(document.getElementById('rkRival2Rank').value);
+      const memoVal = document.getElementById('rkMemo').value.trim();
+
+      if (!Number.isFinite(myVal) || myVal < 1) {
+        alert('「あなた」の順位を1以上の数字で入力してください');
+        return;
+      }
+      const hasR1 = Number.isFinite(r1Val) && r1Val >= 1;
+      const hasR2 = Number.isFinite(r2Val) && r2Val >= 1;
+      if (!hasR1 && !hasR2) {
+        alert('「ライバルA」または「ライバルB」の少なくともどちらかの順位を入力してください');
+        return;
+      }
+
+      saveRankMeta();
+      const slot = getCurrentRankSlot();
+      const rec = {
+        ts: Date.now(),
+        my: myVal,
+        r1: hasR1 ? r1Val : null,
+        r2: hasR2 ? r2Val : null,
+        memo: memoVal
+      };
+      slot.records.push(rec);
+      if (slot.records.length > 100) slot.records.shift();
+
+      if (hasR1 && !hasR2) rankStore.graphTarget = 1;
+      if (!hasR1 && hasR2) rankStore.graphTarget = 2;
+
+      saveRankStore();
+      document.getElementById('rkMyRank').value = '';
+      document.getElementById('rkRival1Rank').value = '';
+      document.getElementById('rkRival2Rank').value = '';
+      renderRankUI();
+    }
+
+    function undoRankRecord() {
+      const slot = getCurrentRankSlot();
+      if (slot.records.length === 0) return;
+      const dispName = getDisplaySlotName(rankStore.activeSlot);
+      if (!confirm(`「${dispName}」の最新1件の記録を取り消しますか？`)) return;
+      slot.records.pop();
+      saveRankStore();
+      renderRankUI();
+    }
+
+    function resetRankSlot() {
+      const dispName = getDisplaySlotName(rankStore.activeSlot);
+      if (!confirm(`「${dispName}」の履歴・ライバルメモをすべてリセットしますか？`)) return;
+      rankStore.slots[rankStore.activeSlot] = createEmptyRankSlot(rankStore.activeSlot);
+      document.getElementById('rkMyRank').value = '';
+      document.getElementById('rkRival1Rank').value = '';
+      document.getElementById('rkRival2Rank').value = '';
+      document.getElementById('rkMemo').value = '';
+      saveRankStore();
+      renderRankUI();
+    }
+
+    function dlRankTxt() {
+      const slot = getCurrentRankSlot();
+      if (slot.records.length === 0) return alert('出力するランキング履歴がありません');
+
+      const dispName = getDisplaySlotName(rankStore.activeSlot);
+      const r1Disp = getDisplayRivalName(slot, 1);
+      const r2Disp = getDisplayRivalName(slot, 2);
+
+      const lines = slot.records.map(r => {
+        const d1 = r.r1 !== null ? (r.r1 - r.my) : 0;
+        const d2 = r.r2 !== null ? (r.r2 - r.my) : 0;
+        const p1 = r.r1 !== null ? ` / ${r1Disp}:${r.r1}位(差${d1 > 0 ? '+' + d1 : d1})` : '';
+        const p2 = r.r2 !== null ? ` / ${r2Disp}:${r.r2}位(差${d2 > 0 ? '+' + d2 : d2})` : '';
+        const m = r.memo ? ` [${r.memo}]` : '';
+        return `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
+      });
+
+      const txt = `=== ガディログ ランキング履歴（${dispName}） ===\n※差の表記：プラス＝自分が上位（リード）、マイナス＝相手が上位（追い上げ）\n\n` + lines.join('\n') + `\n\n---\nツール制作：みいちゃん`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+      a.download = `godius_rank_${dispName}_${getDateKey(0)}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+  function renderRankUI() {
+    rankStore.slots.forEach((s, i) => {
+      const tab = document.getElementById(`rkTab${i}`);
+      if (tab) {
+        tab.innerText = getDefaultSlotName(i);
+        tab.classList.toggle('active', i === rankStore.activeSlot);
+      }
+    });
+
+    const slot = getCurrentRankSlot();
+    document.getElementById('rkMemo').value = slot.myMemo || '';
+    document.getElementById('rkRival1Name').value = slot.r1Name;
+    document.getElementById('rkRival2Name').value = slot.r2Name;
+
+      const r1Disp = getDisplayRivalName(slot, 1);
+      const r2Disp = getDisplayRivalName(slot, 2);
+
+      const sw1 = document.getElementById('rkSw1');
+      const sw2 = document.getElementById('rkSw2');
+      sw1.innerText = 'ライバルA';
+      sw2.innerText = 'ライバルB';
+      sw1.classList.toggle('active', rankStore.graphTarget === 1);
+      sw2.classList.toggle('active', rankStore.graphTarget === 2);
+
+      // 判定エリア更新
+      const judgeEl = document.getElementById('rkJudgeArea');
+      if (slot.records.length === 0) {
+        judgeEl.innerHTML = 'あなたの順位と相手の順位（1人または2人）を入力して記録してください';
+      } else {
+        const latest = slot.records[slot.records.length - 1];
+        const msgs = [];
+        if (latest.r1 !== null) {
+          const prevR1Rec = [...slot.records.slice(0, -1)].reverse().find(x => x.r1 !== null);
+          const prevDiff1 = prevR1Rec ? (prevR1Rec.r1 - prevR1Rec.my) : null;
+          msgs.push(formatDiffJudge(r1Disp, prevDiff1, latest.r1 - latest.my, '#67e8f9'));
+        }
+        if (latest.r2 !== null) {
+          const prevR2Rec = [...slot.records.slice(0, -1)].reverse().find(x => x.r2 !== null);
+          const prevDiff2 = prevR2Rec ? (prevR2Rec.r2 - prevR2Rec.my) : null;
+          msgs.push(formatDiffJudge(r2Disp, prevDiff2, latest.r2 - latest.my, '#c084fc'));
+        }
+        judgeEl.innerHTML = msgs.join('<br>');
+      }
+
+      // グラフ描画（全履歴対応・ピーク＆最新値表示付き折れ線グラフ）
+      const graphEl = document.getElementById('rkGraphArea');
+      graphEl.innerHTML = '';
+      const targetKey = rankStore.graphTarget === 1 ? 'r1' : 'r2';
+      const validRecs = slot.records.filter(r => r[targetKey] !== null);
+
+      if (validRecs.length === 0) {
+        graphEl.innerHTML = '<div class="rk-zero-line"></div>';
+        const emptyMsg = document.createElement('div');
+        emptyMsg.style.cssText = 'font-size:0.8rem; color:#9c9283; z-index:2;';
+        emptyMsg.innerText = `${rankStore.graphTarget === 1 ? 'ライバルA' : 'ライバルB'} の記録がまだありません`;
+        graphEl.appendChild(emptyMsg);
+      } else {
+        const diffs = validRecs.map(r => r[targetKey] - r.my); // +がリード(上), -が追走(下)
+        const maxAbs = Math.max(1, ...diffs.map(d => Math.abs(d)));
+        const W = 460, H = 148, topY = 20, botY = 122, midY = (topY + botY) / 2, halfH = (botY - topY) / 2;
+        const leftX = 56, rightX = W - 22;
+        const plotW = rightX - leftX;
+        const stepX = validRecs.length === 1 ? 0 : plotW / (validRecs.length - 1);
+
+        let maxLeadIdx = -1, maxLeadVal = 0;
+        let maxChaseIdx = -1, maxChaseVal = 0;
+        diffs.forEach((d, idx) => {
+          if (d > maxLeadVal) { maxLeadVal = d; maxLeadIdx = idx; }
+          if (d < maxChaseVal) { maxChaseVal = d; maxChaseIdx = idx; }
+        });
+        const lastIdx = validRecs.length - 1;
+
+        const pts = validRecs.map((r, idx) => {
+          const diff = diffs[idx];
+          const x = validRecs.length === 1 ? (leftX + rightX) / 2 : Number((leftX + idx * stepX).toFixed(1));
+          const ratio = diff / maxAbs;
+          const y = Number((midY - ratio * halfH).toFixed(1));
+          const d = new Date(r.ts);
+          const dateLabel = `${d.getMonth() + 1}/${d.getDate()}`;
+          return { x, y, diff, dateLabel, idx };
+        });
+
+        const polyPts = pts.map(p => `${p.x},${p.y}`).join(' ');
+        const lineColor = rankStore.graphTarget === 1 ? '#67e8f9' : '#c084fc';
+        const firstDate = pts[0].dateLabel;
+        const lastDate = pts[lastIdx].dateLabel;
+
+        let svgHtml = `
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" style="display:block; overflow:visible;">
+            <!-- 補助線と縦軸目盛り -->
+            <line x1="${leftX}" y1="${topY}" x2="${rightX}" y2="${topY}" stroke="#2b2419" stroke-width="1" />
+            <line x1="${leftX}" y1="${midY}" x2="${rightX}" y2="${midY}" stroke="#6b593e" stroke-width="1" stroke-dasharray="4 3" />
+            <line x1="${leftX}" y1="${botY}" x2="${rightX}" y2="${botY}" stroke="#2b2419" stroke-width="1" />
+            <line x1="${leftX}" y1="${topY}" x2="${leftX}" y2="${botY}" stroke="#4a3f2f" stroke-width="1" />
+
+            <text x="${leftX - 5}" y="${topY + 4}" text-anchor="end" fill="#facc15" font-size="10" font-weight="bold">+${maxAbs}</text>
+            <text x="${leftX - 5}" y="${midY + 3}" text-anchor="end" fill="#9c9283" font-size="10">0</text>
+            <text x="${leftX - 5}" y="${botY + 3}" text-anchor="end" fill="${lineColor}" font-size="10" font-weight="bold">-${maxAbs}</text>
+
+            <!-- 横軸の開始日・最新日・件数 -->
+            <text x="${leftX}" y="${H - 3}" text-anchor="start" fill="#bdb3a2" font-size="10">${firstDate}</text>
+            <text x="${(leftX + rightX) / 2}" y="${H - 3}" text-anchor="middle" fill="#9c9283" font-size="10">全${pts.length}回推移</text>
+            <text x="${rightX}" y="${H - 3}" text-anchor="end" fill="#bdb3a2" font-size="10">${lastDate}</text>
+        `;
+
+        if (pts.length >= 2) {
+          const zeroRatio = Math.round(((midY - topY) / (botY - topY)) * 100);
+          svgHtml += `
+            <defs>
+              <linearGradient id="rkLineGrad" x1="0" y1="${topY}" x2="0" y2="${botY}" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#facc15" />
+                <stop offset="${zeroRatio}%" stop-color="#facc15" />
+                <stop offset="${zeroRatio}%" stop-color="${lineColor}" />
+                <stop offset="100%" stop-color="${lineColor}" />
+              </linearGradient>
+            </defs>
+            <polyline fill="none" stroke="url(#rkLineGrad)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyPts}" />
+          `;
+        }
+
+        // ドットと特別ラベル（ピーク・最新）の描画
+        pts.forEach(p => {
+          const isLast = p.idx === lastIdx;
+          const isFirst = p.idx === 0;
+          const isPeakLead = p.idx === maxLeadIdx;
+          const isPeakChase = p.idx === maxChaseIdx;
+          const isSpecial = isLast || isPeakLead || isPeakChase;
+
+          if (pts.length > 20 && !isSpecial && !isFirst) return;
+
+          const isLead = p.diff > 0;
+          const isChase = p.diff < 0;
+          const dotColor = isLead ? '#facc15' : (isChase ? lineColor : '#ffffff');
+          const rSize = isLast ? 5 : (isSpecial ? 4 : 3);
+
+          svgHtml += `<circle cx="${p.x}" cy="${p.y}" r="${rSize}" fill="${dotColor}" stroke="#0f0d0b" stroke-width="1.4" />`;
+
+          if (isSpecial) {
+            const diffStr = isLead ? `+${p.diff}` : `${p.diff}`;
+            const labelY = isLead ? (p.y - 7) : (isChase ? (p.y + 14) : (p.y - 7));
+            const anchor = isLast ? 'end' : (p.x < leftX + 25 ? 'start' : 'middle');
+            const fWeight = isLast ? 'bold' : 'normal';
+            const fSize = isLast ? 11 : 9.5;
+            svgHtml += `<text x="${p.x}" y="${labelY}" text-anchor="${anchor}" fill="${dotColor}" font-size="${fSize}" font-weight="${fWeight}">${diffStr}</text>`;
+          }
+        });
+
+        svgHtml += `</svg>`;
+        graphEl.innerHTML = svgHtml;
+      }
+
+      // 履歴リスト表示（新しい順）
+      const histEl = document.getElementById('rkHistArea');
+      if (slot.records.length === 0) {
+        histEl.innerHTML = '<div style="color:#9c9283;">履歴はまだありません</div>';
+      } else {
+        histEl.innerHTML = '';
+        slot.records.slice().reverse().forEach(r => {
+          const line = document.createElement('div');
+          const d1 = r.r1 !== null ? (r.r1 - r.my) : 0;
+          const d2 = r.r2 !== null ? (r.r2 - r.my) : 0;
+          const p1 = r.r1 !== null ? ` ／ ${r1Disp}:${r.r1}位(${d1 > 0 ? '+' + d1 : d1})` : '';
+          const p2 = r.r2 !== null ? ` ／ ${r2Disp}:${r.r2}位(${d2 > 0 ? '+' + d2 : d2})` : '';
+          const m = r.memo ? ` [${r.memo}]` : '';
+          line.textContent = `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
+          histEl.appendChild(line);
+        });
+      }
+    }
+
+    renderRankUI();
 
   </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f4f8f332272b497ca2c44d73eaba094b"}'></script><!-- End Cloudflare Web Analytics -->
