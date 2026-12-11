@@ -2441,6 +2441,8 @@
       renderRankUI();
     }
 
+    // 予備：最新1件の取り消し用
+    /*
     function undoRankRecord() {
       const slot = getCurrentRankSlot();
       if (slot.records.length === 0) return;
@@ -2450,6 +2452,7 @@
       saveRankStore();
       renderRankUI();
     }
+    */
 
     function resetRankSlot() {
       const dispName = getDisplaySlotName(rankStore.activeSlot);
