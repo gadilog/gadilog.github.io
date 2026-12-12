@@ -84,15 +84,15 @@
     .sub { text-align: center; font-size: 0.9rem; color: #dcd3c2; margin-bottom: 14px; }
 
     .card {
-      background: #1c1915;
-      padding: 12px 14px;
-      border: 1px solid #786342;
-      outline: 1px solid #332a1d;
-      outline-offset: -4px;
-      border-radius: 3px;
-      margin-bottom: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
-    }
+       background: #1c1915;
+       padding: 14px 16px;
+       border: 1px solid #786342;
+       outline: 1px solid #332a1d;
+       outline-offset: -4px;
+       border-radius: 3px;
+       margin-bottom: 15px;
+       box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+     }
 
     button {
       border: 1px solid rgba(255,255,255,0.25);
@@ -265,7 +265,8 @@
       color: #ffffff;
     }
     .exp-btn {
-      padding: 9px 14px;
+      width: 6.4em;
+      padding: 9px 0;
       font-size: 0.92rem;
       white-space: nowrap;
       flex-shrink: 0;
@@ -681,8 +682,131 @@
       </div>
     </div>
 
-    <div style="text-align:center; font-size:0.82rem; color:#bfb5a4; margin:-2px 0 10px;">
+    <div style="text-align:center; font-size:0.82rem; color:#bfb5a4; margin:-4px 0 15px;">
       ※週間レポートへ自動連携中（朝5時／29時リセット）
+    </div>
+
+    <div class="card">
+      <details id="expDetails">
+        <summary class="exp-summary">
+          <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 時給計算機</span>
+          <span class="exp-toggle-icon"></span>
+        </summary>
+
+        <div class="exp-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:0.8rem; color:#dcd3c2;">タイマー連動で時給とLvUP予測を計算</span>
+            <button style="background:#2b251d; border-color:#786342; color:#dcd3c2; padding:4px 10px; font-size:0.8rem;" onclick="resetExpSession()">計測クリア</button>
+          </div>
+
+          <div class="exp-row">
+            <span class="exp-label">開始％：</span>
+            <input class="exp-input" type="text" inputmode="decimal" id="expStartInput" placeholder="例: 12.34567" onkeydown="if(event.key==='Enter') setExpStart()">
+            <button class="exp-btn" style="background:linear-gradient(180deg, #25637a 0%, #174152 100%); border-color:#4aa3c4;" onclick="setExpStart()">開始セット</button>
+          </div>
+
+          <div class="exp-row" style="margin-bottom:0;">
+            <span class="exp-label">現在％：</span>
+            <input class="exp-input" type="text" inputmode="decimal" id="expNowInput" placeholder="例: 25.67890" onkeydown="if(event.key==='Enter') calcExpRate()">
+            <button class="exp-btn" style="background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374;" onclick="calcExpRate()">計算＆記録</button>
+          </div>
+
+          <div class="exp-result" id="expResultArea">
+            開始％を入力して「開始セット」を押してください
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 活動ログ</span>
+        <button style="width:6.4em; padding:7px 0; font-size:0.92rem; background:#264d36; border-color:#4f8a63; flex-shrink:0;" onclick="dlTxt()">TXT保存</button>
+      </div>
+      <div style="display:flex; align-items:stretch; gap:8px; margin-bottom:10px;">
+        <input class="memo-input" style="flex:1; width:auto;" type="text" id="memo" placeholder="自由メモ（記録や出来事など）" onkeydown="if(event.key==='Enter') saveMemo()">
+        <button style="width:6.4em; padding:0; font-size:0.92rem; background:linear-gradient(180deg, #3b5278 0%, #263652 100%); border-color:#6b8cc2; flex-shrink:0;" onclick="saveMemo()">追記</button>
+      </div>
+      <div class="log" id="logArea"></div>
+    </div>
+
+    <div class="card" style="padding:14px 16px;">
+      <div style="font-size:0.95rem; color:#f5efe6; font-weight:bold; margin-bottom:10px;">◆ 設定</div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">10分完了アラーム</div>
+          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">電子音3回（※小窓かこの画面が見えている場合）</div>
+          <div style="font-size:0.78rem; color:#facc15; margin-top:2px;">※小窓選択中のキー誤操作警告音は常時鳴ります</div>
+        </div>
+        <button id="soundBtn" onclick="toggleSound()" style="width:7.6em; padding:8px 0; font-size:0.92rem; background:#2b251d; border-color:#786342; color:#dcd3c2; flex-shrink:0;">
+          完了音：OFF
+        </button>
+      </div>
+
+      <div class="vol-row">
+        <span>音量：</span>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="30" oninput="onVolumeInput(this.value)" onchange="onVolumeChange(this.value)">
+        <span class="vol-val" id="volVal">30%</span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #332a1d;">
+        <div>
+          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">最前面小窓 (PiP) 自動起動</div>
+          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">狩り開始時に小窓を自動で開く（PC Chrome/Edge）</div>
+          <div style="font-size:0.78rem; color:#facc15; margin-top:2px;">※他のPiPと併用する時は別ブラウザで開いてください</div>
+        </div>
+        <button id="autoPipBtn" onclick="toggleAutoPip()" style="width:7.6em; padding:8px 0; font-size:0.92rem; background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374; color:#ffffff; flex-shrink:0;">
+          自動起動：ON
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #332a1d;">
+        <div>
+          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">本日の記録リセット</div>
+          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">本日の回数・ログ・時給計測をすべて初期化</div>
+        </div>
+        <button onclick="resetHunt()" style="width:7.6em; padding:8px 0; font-size:0.92rem; background:#7f1d1d; border-color:#dc2626; color:#ffffff; flex-shrink:0;">
+          リセット
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="view" id="view2">
+    <div class="title-row">
+      <svg viewBox="0 0 64 64" width="30" height="30" style="flex-shrink:0;">
+        <defs>
+          <linearGradient id="repG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+          <linearGradient id="repB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="#1c1915" stroke="#786342" stroke-width="2"/>
+        <g transform="rotate(35 32 34)"><rect x="29" y="4" width="6" height="5" rx="1" fill="url(#repG)"/><rect x="27" y="1" width="10" height="4" rx="1.5" fill="url(#repG)"/></g>
+        <circle cx="32" cy="34" r="22" fill="#0f0d0b" stroke="url(#repG)" stroke-width="4.5"/>
+        <path d="M32 34 L45 21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="32,3 36.5,11 36.5,46 27.5,46 27.5,11" fill="url(#repB)" stroke="#334155" stroke-width="0.8"/>
+        <line x1="32" y1="5" x2="32" y2="45" stroke="#64748b" stroke-width="1"/>
+        <circle cx="32" cy="34" r="4.2" fill="url(#repG)" stroke="#12100e" stroke-width="1"/>
+        <rect x="21" y="45" width="22" height="4.5" rx="2" fill="url(#repG)" stroke="#451a03" stroke-width="0.8"/>
+        <rect x="29.5" y="49.5" width="5" height="9" fill="#92400e" stroke="url(#repG)" stroke-width="1"/>
+        <circle cx="32" cy="60" r="3" fill="url(#repG)"/>
+      </svg>
+      <h1>週間レポート</h1>
+    </div>
+    <div class="sub">120分ごとにゲージの色が積みあがります</div>
+    <div class="card">
+      <div class="chart-header">
+        <span>◆ 直近7日間のプレイ時間</span>
+        <button class="btn-reset" onclick="resetWeekly()">全記録をリセット</button>
+      </div>
+      <div class="chart-box" id="chartArea"></div>
+    </div>
+    <div class="card rank-box">
+      <div class="total-time">週間合計： <span id="totalHoursText">0時間 0分</span></div>
+      <div class="total-sub" id="totalMinsText">（累計 0 分）</div>
+      <div class="rank-badge" id="rankTitle">判定中...</div>
+      <div class="rank-desc" id="rankDesc"></div>
+      <div id="bestRecordArea" style="margin-top:12px; padding-top:10px; border-top:1px solid #332a1d; font-size:0.88rem; color:#dcd3c2;"></div>
+      <button class="btn-shot" onclick="saveWeeklyImage()">レポートを保存（PNG）</button>
     </div>
 
     <div class="card">
@@ -749,132 +873,14 @@
             </div>
 
             <div class="rk-hist" id="rkHistArea"></div>
+
+            <button class="btn-shot" style="margin-top:10px;" onclick="saveRankImage()">ランキング画像を保存（PNG）</button>
+            <div style="text-align:center; font-size:0.78rem; color:#bfb5a4; margin-top:6px;">
+              ※プライバシー保護のため、キャラ名・ライバル名などの備考は画像に含まれません
+            </div>
           </div>
         </div>
       </details>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 活動ログ</span>
-        <button style="background:#264d36; border-color:#4f8a63; padding:6px 14px; font-size:0.92rem;" onclick="dlTxt()">TXT保存</button>
-      </div>
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <input class="memo-input" style="flex:1; width:auto;" type="text" id="memo" placeholder="自由メモ（記録や出来事など）" onkeydown="if(event.key==='Enter') saveMemo()">
-        <button style="padding:0 20px; font-size:0.95rem; background:linear-gradient(180deg, #3b5278 0%, #263652 100%); border-color:#6b8cc2;" onclick="saveMemo()">追記</button>
-      </div>
-      <div class="log" id="logArea"></div>
-    </div>
-
-    <div class="card">
-      <details id="expDetails">
-        <summary class="exp-summary">
-          <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 時給計算機</span>
-          <span class="exp-toggle-icon"></span>
-        </summary>
-
-        <div class="exp-body">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:0.8rem; color:#dcd3c2;">タイマー連動で時給とLvUP予測を計算</span>
-            <button style="background:#2b251d; border-color:#786342; color:#dcd3c2; padding:4px 10px; font-size:0.8rem;" onclick="resetExpSession()">計測クリア</button>
-          </div>
-
-          <div class="exp-row">
-            <span class="exp-label">開始％：</span>
-            <input class="exp-input" type="text" inputmode="decimal" id="expStartInput" placeholder="例: 12.34567" onkeydown="if(event.key==='Enter') setExpStart()">
-            <button class="exp-btn" style="background:linear-gradient(180deg, #25637a 0%, #174152 100%); border-color:#4aa3c4;" onclick="setExpStart()">開始セット</button>
-          </div>
-
-          <div class="exp-row" style="margin-bottom:0;">
-            <span class="exp-label">現在％：</span>
-            <input class="exp-input" type="text" inputmode="decimal" id="expNowInput" placeholder="例: 25.67890" onkeydown="if(event.key==='Enter') calcExpRate()">
-            <button class="exp-btn" style="background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374;" onclick="calcExpRate()">計算＆記録</button>
-          </div>
-
-          <div class="exp-result" id="expResultArea">
-            開始％を入力して「開始セット」を押してください
-          </div>
-        </div>
-      </details>
-    </div>
-
-    <div class="card" style="padding:14px 16px;">
-      <div style="font-size:0.95rem; color:#f5efe6; font-weight:bold; margin-bottom:10px;">◆ 設定</div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div>
-          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">10分完了アラーム</div>
-          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">電子音3回（※小窓かこの画面が見えている場合）</div>
-          <div style="font-size:0.78rem; color:#facc15; margin-top:2px;">※小窓選択中のキー誤操作警告音は常時鳴ります</div>
-        </div>
-        <button id="soundBtn" onclick="toggleSound()" style="padding:8px 14px; font-size:0.92rem; background:#2b251d; border-color:#786342; color:#dcd3c2; flex-shrink:0;">
-          完了音：OFF
-        </button>
-      </div>
-
-      <div class="vol-row">
-        <span>音量：</span>
-        <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="30" oninput="onVolumeInput(this.value)" onchange="onVolumeChange(this.value)">
-        <span class="vol-val" id="volVal">30%</span>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #332a1d;">
-        <div>
-          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">最前面小窓 (PiP) 自動起動</div>
-          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">狩り開始時に小窓を自動で開く（PC Chrome/Edge）</div>
-          <div style="font-size:0.78rem; color:#facc15; margin-top:2px;">※他のPiPと併用する時は別ブラウザで開いてください</div>
-        </div>
-        <button id="autoPipBtn" onclick="toggleAutoPip()" style="padding:8px 14px; font-size:0.92rem; background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374; color:#ffffff; flex-shrink:0;">
-          自動起動：ON
-        </button>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #332a1d;">
-        <div>
-          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">本日の記録リセット</div>
-          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">本日の回数・ログ・時給計測をすべて初期化</div>
-        </div>
-        <button onclick="resetHunt()" style="padding:8px 14px; font-size:0.92rem; background:#7f1d1d; border-color:#dc2626; color:#ffffff; flex-shrink:0;">
-          リセット
-        </button>
-      </div>
-    </div>
-  </div>
-  <div class="view" id="view2">
-    <div class="title-row">
-      <svg viewBox="0 0 64 64" width="30" height="30" style="flex-shrink:0;">
-        <defs>
-          <linearGradient id="repG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
-          <linearGradient id="repB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="14" fill="#1c1915" stroke="#786342" stroke-width="2"/>
-        <g transform="rotate(35 32 34)"><rect x="29" y="4" width="6" height="5" rx="1" fill="url(#repG)"/><rect x="27" y="1" width="10" height="4" rx="1.5" fill="url(#repG)"/></g>
-        <circle cx="32" cy="34" r="22" fill="#0f0d0b" stroke="url(#repG)" stroke-width="4.5"/>
-        <path d="M32 34 L45 21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-        <polygon points="32,3 36.5,11 36.5,46 27.5,46 27.5,11" fill="url(#repB)" stroke="#334155" stroke-width="0.8"/>
-        <line x1="32" y1="5" x2="32" y2="45" stroke="#64748b" stroke-width="1"/>
-        <circle cx="32" cy="34" r="4.2" fill="url(#repG)" stroke="#12100e" stroke-width="1"/>
-        <rect x="21" y="45" width="22" height="4.5" rx="2" fill="url(#repG)" stroke="#451a03" stroke-width="0.8"/>
-        <rect x="29.5" y="49.5" width="5" height="9" fill="#92400e" stroke="url(#repG)" stroke-width="1"/>
-        <circle cx="32" cy="60" r="3" fill="url(#repG)"/>
-      </svg>
-      <h1>週間レポート</h1>
-    </div>
-    <div class="sub">120分ごとにゲージの色が積みあがります</div>
-    <div class="card">
-      <div class="chart-header">
-        <span>◆ 直近7日間のプレイ時間</span>
-        <button class="btn-reset" onclick="resetWeekly()">全記録をリセット</button>
-      </div>
-      <div class="chart-box" id="chartArea"></div>
-    </div>
-    <div class="card rank-box">
-      <div class="total-time">週間合計： <span id="totalHoursText">0時間 0分</span></div>
-      <div class="total-sub" id="totalMinsText">（累計 0 分）</div>
-      <div class="rank-badge" id="rankTitle">判定中...</div>
-      <div class="rank-desc" id="rankDesc"></div>
-      <div id="bestRecordArea" style="margin-top:12px; padding-top:10px; border-top:1px solid #332a1d; font-size:0.88rem; color:#dcd3c2;"></div>
-      <button class="btn-shot" onclick="saveWeeklyImage()">レポートを保存（PNG）</button>
     </div>
   </div>
   <script>
@@ -2280,9 +2286,6 @@
       return idx === 0 ? 'あなたのメインキャラ' : 'あなたのサブキャラ';
     }
 
-    function getSlotPlaceholder(idx) {
-      return idx === 0 ? 'メインキャラ名を入力' : 'サブキャラ名を入力';
-    }
 
     function createEmptyRankSlot(idx) {
       return {
@@ -2483,7 +2486,7 @@
         return `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
       });
 
-      const txt = `=== ガディログ ランキング履歴（${dispName}） ===\n※差の表記：プラス＝自分が上位（リード）、マイナス＝相手が上位（追い上げ）\n\n` + lines.join('\n');
+      const txt = `=== ガディログ ランキング履歴（${dispName}） ===\n※差の表記：プラス＝自分が上位（リード）、マイナス＝相手が上位（追い上げ）\n\n` + lines.join('\n') + `\n\n---`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
       a.download = `godius_rank_${dispName}_${getDateKey(0)}.txt`;
@@ -2492,6 +2495,10 @@
     }
 
   function renderRankUI() {
+    if (rankStore.slots.some(s => s.records && s.records.length > 0)) {
+      const rkDet = document.getElementById('rankDetails');
+      if (rkDet) rkDet.open = true;
+    }
     rankStore.slots.forEach((s, i) => {
       const tab = document.getElementById(`rkTab${i}`);
       if (tab) {
@@ -2655,7 +2662,222 @@
         });
       }
     }
+    function saveRankImage() {
+      const slot = getCurrentRankSlot();
+      const targetKey = rankStore.graphTarget === 1 ? 'r1' : 'r2';
+      const validRecs = slot.records.filter(r => r[targetKey] !== null);
+      if (validRecs.length === 0) {
+        alert('保存するグラフデータがありません。\n先に順位を入力して「記録と判定」を押してください。');
+        return;
+      }
 
+      const slotLabel = rankStore.activeSlot === 0 ? 'メインキャラ' : 'サブキャラ';
+      const rivalLabel = rankStore.graphTarget === 1 ? 'ライバルA' : 'ライバルB';
+      const lineColor = rankStore.graphTarget === 1 ? '#67e8f9' : '#c084fc';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 420;
+      const ctx = canvas.getContext('2d');
+      if (!ctx.roundRect) {
+        ctx.roundRect = function(x, y, w, h, r) {
+          if (w < 2 * r) r = w / 2;
+          if (h < 2 * r) r = h / 2;
+          this.moveTo(x + r, y);
+          this.arcTo(x + w, y, x + w, y + h, r);
+          this.arcTo(x + w, y + h, x, y + h, r);
+          this.arcTo(x, y + h, x, y, r);
+          this.arcTo(x, y, x + w, y, r);
+        };
+      }
+
+      ctx.fillStyle = '#12100e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#1c1915';
+      ctx.fillRect(16, 16, 568, 388);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#6b593e';
+      ctx.strokeRect(16, 16, 568, 388);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#2b2419';
+      ctx.strokeRect(21, 21, 558, 378);
+
+      ctx.font = 'bold 21px serif';
+      const titleText = 'ガディログ ランキング推移レポート';
+      const iconSize = 24;
+      const gap = 8;
+      const textW = ctx.measureText(titleText).width;
+      const startX = 300 - (iconSize + gap + textW) / 2;
+
+      ctx.save();
+      ctx.translate(startX, 33);
+      ctx.scale(iconSize / 64, iconSize / 64);
+      const gGrad = ctx.createLinearGradient(0, 0, 64, 64);
+      gGrad.addColorStop(0, '#fef08a'); gGrad.addColorStop(0.5, '#eab308'); gGrad.addColorStop(1, '#a16207');
+      const bGrad = ctx.createLinearGradient(27.5, 0, 36.5, 0);
+      bGrad.addColorStop(0, '#cbd5e1'); bGrad.addColorStop(0.5, '#ffffff'); bGrad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = '#1c1915'; ctx.strokeStyle = '#786342'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(0, 0, 64, 64, 14); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(32, 34); ctx.rotate((35 * Math.PI) / 180); ctx.translate(-32, -34);
+      ctx.fillStyle = gGrad; ctx.beginPath(); ctx.roundRect(29, 4, 6, 5, 1); ctx.roundRect(27, 1, 10, 4, 1.5); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#0f0d0b'; ctx.strokeStyle = gGrad; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(32, 34, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(32, 34); ctx.lineTo(45, 21); ctx.stroke();
+      ctx.fillStyle = bGrad; ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(32, 3); ctx.lineTo(36.5, 11); ctx.lineTo(36.5, 46); ctx.lineTo(27.5, 46); ctx.lineTo(27.5, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(32, 5); ctx.lineTo(32, 45); ctx.stroke();
+      ctx.fillStyle = gGrad; ctx.strokeStyle = '#12100e'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(32, 34, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#451a03'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.roundRect(21, 45, 22, 4.5, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#92400e'; ctx.strokeStyle = gGrad; ctx.lineWidth = 1; ctx.fillRect(29.5, 49.5, 5, 9); ctx.strokeRect(29.5, 49.5, 5, 9);
+      ctx.fillStyle = gGrad; ctx.beginPath(); ctx.arc(32, 60, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#eab308';
+      ctx.textAlign = 'left';
+      ctx.fillText(titleText, startX + iconSize + gap, 53);
+      ctx.textAlign = 'center';
+
+      const firstD = new Date(validRecs[0].ts);
+      const lastD = new Date(validRecs[validRecs.length - 1].ts);
+      const spanStr = `${firstD.getMonth()+1}/${firstD.getDate()} 〜 ${lastD.getMonth()+1}/${lastD.getDate()}`;
+      ctx.fillStyle = '#9c9283';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`対象：${slotLabel} vs ${rivalLabel}（集計：${spanStr} / 全${validRecs.length}回）`, 300, 77);
+
+      const gx = 36, gy = 94, gw = 528, gh = 210;
+      ctx.fillStyle = '#100e0c';
+      ctx.fillRect(gx, gy, gw, gh);
+      ctx.strokeStyle = '#383024';
+      ctx.strokeRect(gx, gy, gw, gh);
+
+      const diffs = validRecs.map(r => r[targetKey] - r.my);
+      const maxAbs = Math.max(1, ...diffs.map(d => Math.abs(d)));
+      const topY = gy + 28, botY = gy + gh - 34, midY = (topY + botY) / 2, halfH = (botY - topY) / 2;
+      const leftX = gx + 54, rightX = gx + gw - 28;
+      const plotW = rightX - leftX;
+      const stepX = validRecs.length === 1 ? 0 : plotW / (validRecs.length - 1);
+
+      ctx.strokeStyle = '#2b2419'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(leftX, topY); ctx.lineTo(rightX, topY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(leftX, botY); ctx.lineTo(rightX, botY); ctx.stroke();
+      ctx.strokeStyle = '#4a3f2f';
+      ctx.beginPath(); ctx.moveTo(leftX, topY); ctx.lineTo(leftX, botY); ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#6b593e';
+      ctx.beginPath(); ctx.moveTo(leftX, midY); ctx.lineTo(rightX, midY); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#facc15'; ctx.fillText(`+${maxAbs}`, leftX - 8, topY + 4);
+      ctx.fillStyle = '#9c9283'; ctx.fillText('0', leftX - 8, midY + 4);
+      ctx.fillStyle = lineColor;  ctx.fillText(`-${maxAbs}`, leftX - 8, botY + 4);
+
+      ctx.textAlign = 'center';
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#bdb3a2';
+      ctx.fillText(`${firstD.getMonth()+1}/${firstD.getDate()}`, leftX, gy + gh - 10);
+      ctx.fillText('上＝リード / 下＝追い上げ', (leftX + rightX) / 2, gy + gh - 10);
+      ctx.fillText(`${lastD.getMonth()+1}/${lastD.getDate()}`, rightX, gy + gh - 10);
+
+      let maxLeadIdx = -1, maxLeadVal = 0, maxChaseIdx = -1, maxChaseVal = 0;
+      diffs.forEach((d, idx) => {
+        if (d > maxLeadVal) { maxLeadVal = d; maxLeadIdx = idx; }
+        if (d < maxChaseVal) { maxChaseVal = d; maxChaseIdx = idx; }
+      });
+      const lastIdx = validRecs.length - 1;
+
+      const pts = validRecs.map((r, idx) => {
+        const diff = diffs[idx];
+        const x = validRecs.length === 1 ? (leftX + rightX) / 2 : leftX + idx * stepX;
+        const y = midY - (diff / maxAbs) * halfH;
+        return { x, y, diff, idx };
+      });
+
+      if (pts.length >= 2) {
+        const lineGrad = ctx.createLinearGradient(0, topY, 0, botY);
+        const zRatio = Math.max(0, Math.min(1, (midY - topY) / (botY - topY)));
+        lineGrad.addColorStop(0, '#facc15');
+        lineGrad.addColorStop(zRatio, '#facc15');
+        lineGrad.addColorStop(zRatio, lineColor);
+        lineGrad.addColorStop(1, lineColor);
+
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+      }
+
+      pts.forEach(p => {
+        const isLast = p.idx === lastIdx;
+        const isFirst = p.idx === 0;
+        const isSpecial = isLast || p.idx === maxLeadIdx || p.idx === maxChaseIdx;
+        if (pts.length > 20 && !isSpecial && !isFirst) return;
+
+        const isLead = p.diff > 0;
+        const isChase = p.diff < 0;
+        const dotColor = isLead ? '#facc15' : (isChase ? lineColor : '#ffffff');
+        const rSize = isLast ? 5.5 : (isSpecial ? 4.2 : 3.2);
+
+        ctx.fillStyle = dotColor;
+        ctx.strokeStyle = '#0f0d0b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rSize, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (isSpecial) {
+          const diffStr = isLead ? `+${p.diff}` : `${p.diff}`;
+          const labelY = isLead ? (p.y - 9) : (isChase ? (p.y + 17) : (p.y - 9));
+          ctx.textAlign = isLast ? 'right' : (p.x < leftX + 25 ? 'left' : 'center');
+          ctx.font = isLast ? 'bold 13px sans-serif' : '11px sans-serif';
+          ctx.fillStyle = dotColor;
+          ctx.fillText(diffStr, p.x, labelY);
+        }
+      });
+
+      const latestRec = validRecs[lastIdx];
+      const latestDiff = diffs[lastIdx];
+      let statusTxt = '';
+      let statusCol = '#f5efe6';
+      if (latestDiff === 0) {
+        statusTxt = `最新記録：現在 ${latestRec.my}位（${rivalLabel} と同順位・0位差）`;
+        statusCol = '#ffffff';
+      } else if (latestDiff > 0) {
+        statusTxt = `最新記録：現在 ${latestRec.my}位（${rivalLabel} に ${latestDiff}位リード中）`;
+        statusCol = '#facc15';
+      } else {
+        statusTxt = `最新記録：現在 ${latestRec.my}位（${rivalLabel} まであと ${Math.abs(latestDiff)}位差）`;
+        statusCol = lineColor;
+      }
+
+      ctx.fillStyle = '#100e0c';
+      ctx.fillRect(36, 318, 528, 38);
+      ctx.strokeStyle = '#4a3f2f';
+      ctx.strokeRect(36, 318, 528, 38);
+
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillStyle = statusCol;
+      ctx.fillText(statusTxt, 300, 342);
+
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = '#9c9283';
+      ctx.fillText('※プライバシー保護のため備考メモは非表示で出力されています', 300, 380);
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `godius_rank_${slotLabel}_${getDateKey(0)}.png`;
+      a.click();
+    }
     renderRankUI();
 
   </script>
