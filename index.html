@@ -728,7 +728,7 @@
           </div>
 
           <button style="width:100%; padding:10px; font-size:0.95rem; background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374;" onclick="addRankRecord()">
-            順位を記録＆差を判定
+            記録と判定
           </button>
 
           <div class="rk-result-box">
@@ -2468,7 +2468,7 @@
 
     function dlRankTxt() {
       const slot = getCurrentRankSlot();
-      if (slot.records.length === 0) return alert('出力するランキング履歴がありません');
+      if (slot.records.length === 0) return alert('出力するランキング履歴がありません。\n先に順位を入力して「記録と判定」を押してください。');
 
       const dispName = getDisplaySlotName(rankStore.activeSlot);
       const r1Disp = getDisplayRivalName(slot, 1);
@@ -2483,7 +2483,7 @@
         return `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
       });
 
-      const txt = `=== ガディログ ランキング履歴（${dispName}） ===\n※差の表記：プラス＝自分が上位（リード）、マイナス＝相手が上位（追い上げ）\n\n` + lines.join('\n') + `\n\n---\nツール制作：みいちゃん`;
+      const txt = `=== ガディログ ランキング履歴（${dispName}） ===\n※差の表記：プラス＝自分が上位（リード）、マイナス＝相手が上位（追い上げ）\n\n` + lines.join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
       a.download = `godius_rank_${dispName}_${getDateKey(0)}.txt`;
