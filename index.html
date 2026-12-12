@@ -2486,7 +2486,7 @@
         return `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
       });
 
-      const txt = `=== ガディログ ランキング履歴（${dispName}） ===\n※差の表記：プラス＝自分が上位（リード）、マイナス＝相手が上位（追い上げ）\n\n` + lines.join('\n') + `\n\n---`;
+      const txt = `=== ガディログ ランキング履歴（${dispName}） ===\n※差の表記：プラス＝自分が上位（リード）、マイナス＝相手が上位（追い上げ）\n\n` + lines.join('\n') + `\n\n---\n※この記録は端末内にのみ保存されています`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
       a.download = `godius_rank_${dispName}_${getDateKey(0)}.txt`;
