@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ガディログ</title>
+  <meta property="og:title" content="ガディログ｜GODIUS 狩りサポート＆週間レポート" />
+  <meta property="og:description" content="最前面小窓(PiP)対応の10分タイマー、時給計算、週間プレイ時間グラフ＆称号判定ができるWebツール" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gadilog.github.io" />
+  <meta property="og:image" content="https://gadilog.github.io/ogp.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+ <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='50%25' stop-color='%23eab308'/%3E%3Cstop offset='100%25' stop-color='%23a16207'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23cbd5e1'/%3E%3Cstop offset='50%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%2394a3b8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2312100e'/%3E%3Cg transform='rotate(35 32 34)'%3E%3Crect x='29' y='4' width='6' height='5' rx='1' fill='url(%23g)'/%3E%3Crect x='27' y='1' width='10' height='4' rx='1.5' fill='url(%23g)'/%3E%3C/g%3E%3Ccircle cx='32' cy='34' r='22' fill='%230f0d0b' stroke='url(%23g)' stroke-width='4.5'/%3E%3Cpath d='M32 34 L45 21' stroke='%23fbbf24' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='32,3 36.5,11 36.5,46 27.5,46 27.5,11' fill='url(%23b)' stroke='%23334155' stroke-width='0.8'/%3E%3Cline x1='32' y1='5' x2='32' y2='45' stroke='%2364748b' stroke-width='1'/%3E%3Ccircle cx='32' cy='34' r='4.2' fill='url(%23g)' stroke='%2312100e' stroke-width='1'/%3E%3Crect x='21' y='45' width='22' height='4.5' rx='2' fill='url(%23g)' stroke='%23451a03' stroke-width='0.8'/%3E%3Crect x='29.5' y='49.5' width='5' height='9' fill='%2392400e' stroke='url(%23g)' stroke-width='1'/%3E%3Ccircle cx='32' cy='60' r='3' fill='url(%23g)'/%3E%3C/svg%3E">
+  <style>
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background: #12100e;
+      color: #f5efe6;
+      max-width: 540px;
+      margin: 10px auto;
+      padding: 12px;
+      font-size: 14.5px;
+    }
+
+      @keyframes flash {
+        0%, 100% { background: #12100e; box-shadow: none; }
+        50% { background: #991b1b; box-shadow: inset 0 0 60px #facc15; }
+      }
+      @keyframes flashBtnMain {
+        0%, 100% { filter: brightness(1); }
+        50% { background: #facc15; color: #12100e; border-color: #ffffff; text-shadow: none; box-shadow: 0 0 18px #facc15; }
+      }
+      @keyframes spinHand {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      body:not(.idle):not(.alert) .clock-hand {
+        transform-origin: 32px 34px;
+        animation: spinHand 12s linear infinite;
+      }
+      body.alert { animation: flash 0.5s infinite; }
+      body.alert .btn-main { animation: flashBtnMain 0.5s infinite; }
+      body.alert .card { border-color: #facc15; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #1a1714;
+      padding: 4px;
+      border: 1px solid #786342;
+      border-radius: 3px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      font-weight: bold;
+      font-size: 0.96rem;
+      cursor: pointer;
+      background: transparent;
+      color: #d6cbb9;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: #2e271f;
+      color: #facc15;
+      border-color: #9c8154;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    h1 {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+      font-size: 1.7rem;
+      text-align: center;
+      color: #facc15;
+      margin: 0 0 6px;
+      letter-spacing: 0.06em;
+    }
+    .sub { text-align: center; font-size: 0.9rem; color: #dcd3c2; margin-bottom: 14px; }
+
+    .card {
+       background: #1c1915;
+       padding: 14px 16px;
+       border: 1px solid #786342;
+       outline: 1px solid #332a1d;
+       outline-offset: -4px;
+       border-radius: 3px;
+       margin-bottom: 15px;
+       box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+     }
+
+    button {
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 2px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #ffffff;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85);
+      transition: 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-main {
+      width: 100%;
+      height: 80px;
+      padding: 0 10px;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #2f6642 0%, #1f472d 100%);
+      border-color: #5ca374;
+      color: #ffffff;
+    }
+    .btn-main:hover { background: linear-gradient(180deg, #387a4f 0%, #255436 100%); }
+
+    .title-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+    .title-row h1 { margin: 0; }
+
+    .btn-pip {
+      position: relative;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      background: #2b251d;
+      color: #facc15;
+      border: 1px solid #9c8154;
+      border-radius: 2px;
+    }
+    .btn-pip:hover { background: #9c8154; color: #12100e; }
+    .btn-pip::after {
+      content: "※他のPiPと併用する時は別ブラウザ（Chrome/Edge）で開いてください";
+      position: absolute;
+      top: 135%;
+      right: -3.7em; /* -49px ÷ 13.12px(0.82rem) ≒ -3.7em */
+      background: #0f0d0b;
+      color: #facc15;
+      border: 1px solid #9c8154;
+      padding: 8px 12px;
+      border-radius: 2px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.15s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.85);
+      z-index: 10;
+    }
+    .btn-pip:hover::after { opacity: 1; }
+
+    @media (max-width: 480px) {
+      .btn-pip::after {
+        right: auto;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: normal;
+        width: max-content;
+        max-width: 82vw;
+        text-align: center;
+        line-height: 1.4;
+      }
+    }
+
+    .btn-sub {
+      width: 100%;
+      height: 80px;
+      padding: 0 8px;
+      font-size: 1.35rem;
+    }
+
+    .timer {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.85rem;
+      letter-spacing: 0.04em;
+      font-weight: bold;
+      color: #fbbf24;
+      padding: 15px 12px;
+      border: 1px solid #6b593e;
+      border-radius: 2px;
+      background: #0f0d0b;
+    }
+    .main-timer-icon {
+          position: absolute;
+  left: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .timer { font-size: 1.55rem; padding-left: 36px; }
+      .main-timer-icon { width: 26px; height: 26px; left: 12px; }
+    }
+    body.alert .main-timer-icon {
+      display: none;
+    }
+
+    .timer.alert-txt {
+      color: #ffffff;
+      background: #b91c1c;
+      border-color: #fca5a5;
+      cursor: pointer;
+      padding: 20px 10px;
+      font-size: 1.25rem;
+      line-height: 1.5;
+    }
+    .card .btn-main { margin-top: 10px; }
+    body.alert .btn-main { display: none; }
+
+    .sub-btns { margin-top: 10px; }
+    body.idle .sub-btns { display: none; }
+    body:not(.idle):not(.alert) .btn-main { display: none; }
+
+    .val { font-size: 1.7rem; font-weight: bold; color: #facc15; }
+
+    .exp-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .exp-summary::-webkit-details-marker { display: none; }
+    .exp-toggle-icon {
+      font-size: 0.82rem;
+      color: #facc15;
+      background: #2b251d;
+      border: 1px solid #786342;
+      padding: 2px 8px;
+      border-radius: 2px;
+    }
+    details[open] .exp-toggle-icon::before { content: "▲ 閉じる"; }
+    details:not([open]) .exp-toggle-icon::before { content: "▼ 開く"; }
+    .exp-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #332a1d;
+    }
+
+    .exp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .exp-label {
+      width: 4.5em;
+      font-size: 0.9rem;
+      color: #dcd3c2;
+      flex-shrink: 0;
+    }
+    .exp-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 10px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.02rem;
+      border-radius: 2px;
+      border: 1px solid #6b593e;
+      background: #0f0d0b;
+      color: #ffffff;
+    }
+    .exp-btn {
+      width: 6.4em;
+      padding: 9px 0;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .exp-result {
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      padding: 10px 12px;
+      border-radius: 2px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #f5efe6;
+    }
+    .exp-highlight {
+      color: #facc15;
+      font-weight: bold;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.05rem;
+    }
+
+    .memo-input {
+      width: 66%;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border-radius: 2px;
+      border: 1px solid #6b593e;
+      background: #0f0d0b;
+      color: #ffffff;
+    }
+    .log {
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      padding: 12px;
+      border-radius: 2px;
+      line-height: 1.7;
+      color: #f5efe6;
+    }
+    .btn-reset { background: #991b1b; border-color: #ef4444; padding: 6px 14px; font-size: 0.92rem; }
+    .btn-shot {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.1rem;
+      background: linear-gradient(180deg, #3b5278 0%, #263652 100%);
+      border-color: #6b8cc2;
+      margin-top: 14px;
+    }
+
+    .chart-header { font-size: 0.96rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; color: #f5efe6; font-weight: bold; }
+    .chart-box {
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      padding: 24px 8px 12px;
+      border-radius: 2px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 215px;
+      gap: 5px;
+    }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar-val { font-size: 0.8rem; color: #facc15; margin-bottom: 4px; font-weight: bold; height: 18px; white-space: nowrap; }
+    .bar-wrap {
+      width: 100%;
+      max-width: 44px;
+      height: 135px;
+      background: #211d18;
+      border: 1px solid #4a3f2f;
+      border-radius: 2px 2px 0 0;
+      display: flex;
+      align-items: flex-end;
+      position: relative;
+
+    }
+    .bar-fill { width: 100%; transition: height 0.4s ease, background 0.3s ease; }
+    @keyframes exoticGlow {
+      0%, 100% { box-shadow: 0 0 12px #22d3ee, 0 0 22px #06b6d4; }
+      50% { box-shadow: 0 0 18px #67e8f9, 0 0 32px #22d3ee; }
+    }
+    .exotic-fx {
+      background: linear-gradient(90deg, rgba(255,255,255,0.75) 0%, #22d3ee 50%, rgba(255,255,255,0.75) 100%) !important;
+      animation: exoticGlow 1.5s infinite;
+      position: relative;
+      z-index: 2;
+    }
+
+    .platinum-fx {
+      background: linear-gradient(135deg, #a8a29e 0%, #fffbeb 32%, #d6d3d1 52%, #ffffff 70%, #a8a29e 100%) !important;
+      box-shadow: 0 0 7px rgba(254, 249, 195, 0.5), 0 0 14px rgba(231, 229, 228, 0.3);
+      border-top: 1px solid rgba(255, 251, 235, 0.9);
+      position: relative;
+      z-index: 1;
+    }
+
+    .platinum-bg {
+      background: linear-gradient(135deg, #a8a29e 0%, #fffbeb 32%, #d6d3d1 52%, #ffffff 70%, #a8a29e 100%) !important;
+      box-shadow: 0 0 7px rgba(254, 249, 195, 0.5), 0 0 14px rgba(231, 229, 228, 0.3);
+      border-top: 1px solid rgba(255, 251, 235, 0.9);
+    }
+
+    .rank-platinum {
+      background: linear-gradient(135deg, #12100e 0%, #292524 50%, #12100e 100%) !important;
+      border-color: #fffbeb !important;
+      box-shadow: 0 0 18px rgba(254, 249, 195, 0.75), inset 0 0 10px rgba(255, 251, 235, 0.4) !important;
+    }
+
+    .rank-platinum span {
+      background: linear-gradient(135deg, #a8a29e 0%, #fffbeb 32%, #d6d3d1 52%, #ffffff 70%, #a8a29e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 5px rgba(254, 249, 195, 0.6));
+    }
+
+    .bar-label { font-size: 0.82rem; color: #e2dacb; margin-top: 6px; text-align: center; line-height: 1.25; }
+    .bar-label.today-txt { color: #facc15; font-weight: bold; }
+
+    .rank-box { text-align: center; }
+    .total-time { font-size: 1.05rem; margin-bottom: 4px; }
+    .total-time span { font-size: 1.65rem; font-weight: bold; color: #facc15; }
+    .total-sub { font-size: 0.9rem; color: #dcd3c2; margin-bottom: 10px; }
+    .rank-badge {
+      display: inline-block;
+      min-width: 240px;
+      padding: 9px 24px;
+      border-radius: 2px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin: 6px 0;
+      background: #0f0d0b;
+      border: 1px solid #facc15;
+    }
+    .rank-desc { font-size: 0.94rem; color: #f5efe6; margin-top: 8px; line-height: 1.6; }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: #dcd3c2;
+    }
+    .vol-slider {
+      flex: 1;
+      accent-color: #facc15;
+      cursor: pointer;
+      height: 6px;
+    }
+    .vol-val {
+      min-width: 3.2em;
+      text-align: right;
+      font-family: "Consolas", "Courier New", monospace;
+      font-weight: bold;
+      color: #facc15;
+    }
+
+    .rk-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: #14110e;
+      padding: 5px;
+      border: 1px solid #4a3f2f;
+      border-radius: 3px;
+    }
+    .rk-tab {
+      flex: 1;
+      padding: 9px 8px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      background: linear-gradient(180deg, #29231c 0%, #1c1813 100%);
+      color: #bdb3a2;
+      border: 1px solid #6b593e;
+      border-radius: 3px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: 0.15s;
+    }
+    .rk-tab:hover:not(.active) {
+      background: linear-gradient(180deg, #362e25 0%, #241e18 100%);
+      color: #f5efe6;
+      border-color: #9c8154;
+    }
+
+    .rk-tab.active {
+      background: linear-gradient(180deg, #4a3c24 0%, #2e2414 100%);
+      color: #facc15;
+      border-color: #facc15;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.25), inset 0 0 8px rgba(250, 204, 21, 0.2);
+    }
+    .rk-tab.active::before {
+      content: "▶ ";
+      font-size: 0.78rem;
+    }
+
+    .rk-char-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .rk-input-sm {
+      padding: 7px 8px;
+      font-size: 0.88rem;
+      border-radius: 2px;
+      border: 1px solid #6b593e;
+      background: #0f0d0b;
+      color: #ffffff;
+      min-width: 0;
+    }
+    .rk-num {
+      width: 4.8em;
+      flex-shrink: 0;
+      font-family: "Consolas", "Courier New", monospace;
+      text-align: right;
+    }
+    .rk-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .rk-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: #dcd3c2;
+    }
+    .rk-line-lbl {
+      width: 6.4em;
+      flex-shrink: 0;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .rk-name-box {
+      width: 11.5em;
+      max-width: 100%;
+      flex: 1;
+    }
+    .rk-unit {
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      color: #dcd3c2;
+    }
+
+    .rk-result-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #4a3f2f;
+    }
+    .rk-judge {
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      padding: 8px 10px;
+      border-radius: 2px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #f5efe6;
+      margin-bottom: 8px;
+    }
+    .rk-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      color: #dcd3c2;
+    }
+    .rk-rival-sw {
+      display: flex;
+      gap: 4px;
+    }
+    .rk-sw-btn {
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      background: #1a1714;
+      color: #dcd3c2;
+      border: 1px solid #6b593e;
+      max-width: 8.5em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rk-sw-btn.sw1.active {
+      background: #16323a;
+      color: #67e8f9;
+      border-color: #67e8f9;
+    }
+    .rk-sw-btn.sw2.active {
+      background: #2e1d3b;
+      color: #c084fc;
+      border-color: #c084fc;
+    }
+    .rk-graph {
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      border-radius: 2px;
+      padding: 10px 6px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      height: 150px;
+      gap: 4px;
+      position: relative;
+    }
+    .rk-zero-line {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      border-top: 1px dashed #6b593e;
+      pointer-events: none;
+    }
+    .rk-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1;
+    }
+    .rk-half-top, .rk-half-bot {
+      width: 100%;
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .rk-half-top { justify-content: flex-end; }
+    .rk-half-bot { justify-content: flex-start; }
+    .rk-bar {
+      width: 70%;
+      max-width: 28px;
+      transition: height 0.3s ease;
+    }
+    .rk-bar.chase {
+      background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+      border-radius: 2px 2px 0 0;
+    }
+    .rk-bar.lead {
+      background: linear-gradient(180deg, #06b6d4 0%, #22d3ee 100%);
+      border-radius: 0 0 2px 2px;
+    }
+    .rk-diff-txt {
+      font-size: 0.72rem;
+      font-weight: bold;
+      white-space: nowrap;
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+    .rk-date-txt {
+      font-size: 0.72rem;
+      color: #bdb3a2;
+      white-space: nowrap;
+    }
+    .rk-hist {
+      max-height: 110px;
+      overflow-y: auto;
+      background: #0f0d0b;
+      border: 1px solid #4a3f2f;
+      padding: 8px 10px;
+      border-radius: 2px;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #dcd3c2;
+      margin-top: 8px;
+    }
+    body.alert .timer.alert-txt {
+      padding: 28px 10px;
+      font-size: 1.35rem;
+    }
+    body.alert .btn-sub {
+      height: 38px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body class="idle">
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">タイマー</button>
+    <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">レポート</button>
+  </div>
+
+  <div class="view active" id="view1">
+    <div class="title-row">
+      <h1>10分タイマー</h1>
+      <button class="btn-pip" onclick="openPiP()">📌 最前面小窓 (PiP)</button>
+    </div>
+    <div class="sub" id="pipSubText">狩り開始で小窓が自動起動（ゲームはウィンドウモード推奨）</div>
+
+    <div class="card">
+      <div class="timer" id="timer" onclick="if(this.classList.contains('alert-txt')) startHunt()">
+        <svg class="main-timer-icon" viewBox="0 0 64 64" width="34" height="34" style="flex-shrink:0;">
+          <defs>
+            <linearGradient id="winG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+            <linearGradient id="winB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+          </defs>
+          <g transform="rotate(35 32 34)"><rect x="29" y="4" width="6" height="5" rx="1" fill="url(#winG)"/><rect x="27" y="1" width="10" height="4" rx="1.5" fill="url(#winG)"/></g>
+          <circle cx="32" cy="34" r="22" fill="#0f0d0b" stroke="url(#winG)" stroke-width="4.5"/>
+          <path class="clock-hand" d="M32 34 L45 21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="32,3 36.5,11 36.5,46 27.5,46 27.5,11" fill="url(#winB)" stroke="#334155" stroke-width="0.8"/>
+          <line x1="32" y1="5" x2="32" y2="45" stroke="#64748b" stroke-width="1"/>
+          <circle cx="32" cy="34" r="4.2" fill="url(#winG)" stroke="#12100e" stroke-width="1"/>
+          <rect x="21" y="45" width="22" height="4.5" rx="2" fill="url(#winG)" stroke="#451a03" stroke-width="0.8"/>
+          <rect x="29.5" y="49.5" width="5" height="9" fill="#92400e" stroke="url(#winG)" stroke-width="1"/>
+          <circle cx="32" cy="60" r="3" fill="url(#winG)"/>
+        </svg>
+        <span id="timerText">待機中: 10:00</span>
+      </div>
+      <button class="btn-main" onclick="startHunt()">狩り開始（10分）</button>
+      <div class="sub-btns">
+        <button class="btn-sub" id="awayBtn" style="background:linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color:#886bb3;" onclick="goAway()">休止</button>
+      </div>
+      <div style="text-align:center; margin-top:10px; background:#0f0d0b; border:1px solid #4a3f2f; padding:8px; border-radius:2px; font-size:1.05rem; font-weight:bold; color:#facc15;">
+        累計: <span id="min">0 分</span>（<span id="cnt">0 回</span>）
+      </div>
+    </div>
+
+    <div style="text-align:center; font-size:0.82rem; color:#bfb5a4; margin:-3px 0 12px;">
+      ※週間レポートへ自動連携中（朝5時／29時リセット）
+    </div>
+
+    <div class="card">
+      <details id="expDetails">
+        <summary class="exp-summary">
+          <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 時給計算機</span>
+          <span class="exp-toggle-icon"></span>
+        </summary>
+
+        <div class="exp-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:0.8rem; color:#dcd3c2;">タイマー連動で時給とLvUP予測を計算</span>
+            <button style="background:#2b251d; border-color:#786342; color:#dcd3c2; padding:4px 10px; font-size:0.8rem;" onclick="resetExpSession()">計測クリア</button>
+          </div>
+
+          <div class="exp-row">
+            <span class="exp-label">開始％：</span>
+            <input class="exp-input" type="text" inputmode="decimal" id="expStartInput" placeholder="例: 12.34567" onkeydown="if(event.key==='Enter') setExpStart()">
+            <button class="exp-btn" style="background:linear-gradient(180deg, #25637a 0%, #174152 100%); border-color:#4aa3c4;" onclick="setExpStart()">開始セット</button>
+          </div>
+
+          <div class="exp-row" style="margin-bottom:0;">
+            <span class="exp-label">現在％：</span>
+            <input class="exp-input" type="text" inputmode="decimal" id="expNowInput" placeholder="例: 25.67890" onkeydown="if(event.key==='Enter') calcExpRate()">
+            <button class="exp-btn" style="background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374;" onclick="calcExpRate()">計算＆記録</button>
+          </div>
+
+          <div class="exp-result" id="expResultArea">
+            開始％を入力して「開始セット」を押してください
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ 活動ログ</span>
+        <button style="width:6.4em; padding:7px 0; font-size:0.92rem; background:#264d36; border-color:#4f8a63; flex-shrink:0;" onclick="dlTxt()">TXT保存</button>
+      </div>
+      <div style="display:flex; align-items:stretch; gap:8px; margin-bottom:10px;">
+        <input class="memo-input" style="flex:1; width:auto;" type="text" id="memo" placeholder="自由メモ（記録や出来事など）" onkeydown="if(event.key==='Enter') saveMemo()">
+        <button style="width:6.4em; padding:0; font-size:0.92rem; background:linear-gradient(180deg, #3b5278 0%, #263652 100%); border-color:#6b8cc2; flex-shrink:0;" onclick="saveMemo()">追記</button>
+      </div>
+      <div class="log" id="logArea"></div>
+    </div>
+
+    <div class="card" style="padding:14px 16px;">
+      <div style="font-size:0.95rem; color:#f5efe6; font-weight:bold; margin-bottom:10px;">◆ 設定</div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">10分完了アラーム</div>
+          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">電子音3回（※小窓かこの画面が見えている場合）</div>
+          <div style="font-size:0.78rem; color:#facc15; margin-top:2px;">※小窓選択中のキー誤操作警告音は常時鳴ります</div>
+        </div>
+        <button id="soundBtn" onclick="toggleSound()" style="width:7.6em; padding:8px 0; font-size:0.92rem; background:#2b251d; border-color:#786342; color:#dcd3c2; flex-shrink:0;">
+          完了音：OFF
+        </button>
+      </div>
+
+      <div class="vol-row">
+        <span>音量：</span>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="30" oninput="onVolumeInput(this.value)" onchange="onVolumeChange(this.value)">
+        <span class="vol-val" id="volVal">30%</span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #332a1d;">
+        <div>
+          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">最前面小窓 (PiP) 自動起動</div>
+          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">狩り開始時に小窓を自動で開く（PC Chrome/Edge）</div>
+          <div style="font-size:0.78rem; color:#facc15; margin-top:2px;">※他のPiPと併用する時は別ブラウザで開いてください</div>
+        </div>
+        <button id="autoPipBtn" onclick="toggleAutoPip()" style="width:7.6em; padding:8px 0; font-size:0.92rem; background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374; color:#ffffff; flex-shrink:0;">
+          自動起動：ON
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #332a1d;">
+        <div>
+          <div style="font-size:0.92rem; color:#f5efe6; font-weight:bold;">本日の記録リセット</div>
+          <div style="font-size:0.82rem; color:#dcd3c2; margin-top:3px;">本日の回数・ログ・時給計測をすべて初期化</div>
+        </div>
+        <button onclick="resetHunt()" style="width:7.6em; padding:8px 0; font-size:0.92rem; background:#7f1d1d; border-color:#dc2626; color:#ffffff; flex-shrink:0;">
+          リセット
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="view" id="view2">
+    <div class="title-row">
+      <svg viewBox="0 0 64 64" width="30" height="30" style="flex-shrink:0;">
+        <defs>
+          <linearGradient id="repG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+          <linearGradient id="repB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="#1c1915" stroke="#786342" stroke-width="2"/>
+        <g transform="rotate(35 32 34)"><rect x="29" y="4" width="6" height="5" rx="1" fill="url(#repG)"/><rect x="27" y="1" width="10" height="4" rx="1.5" fill="url(#repG)"/></g>
+        <circle cx="32" cy="34" r="22" fill="#0f0d0b" stroke="url(#repG)" stroke-width="4.5"/>
+        <path d="M32 34 L45 21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="32,3 36.5,11 36.5,46 27.5,46 27.5,11" fill="url(#repB)" stroke="#334155" stroke-width="0.8"/>
+        <line x1="32" y1="5" x2="32" y2="45" stroke="#64748b" stroke-width="1"/>
+        <circle cx="32" cy="34" r="4.2" fill="url(#repG)" stroke="#12100e" stroke-width="1"/>
+        <rect x="21" y="45" width="22" height="4.5" rx="2" fill="url(#repG)" stroke="#451a03" stroke-width="0.8"/>
+        <rect x="29.5" y="49.5" width="5" height="9" fill="#92400e" stroke="url(#repG)" stroke-width="1"/>
+        <circle cx="32" cy="60" r="3" fill="url(#repG)"/>
+      </svg>
+      <h1>週間レポート</h1>
+    </div>
+    <div class="sub">120分ごとにゲージの色が積みあがります</div>
+    <div class="card">
+      <div class="chart-header">
+        <span>◆ 直近7日間のプレイ時間</span>
+        <button class="btn-reset" onclick="resetWeekly()">全記録をリセット</button>
+      </div>
+      <div class="chart-box" id="chartArea"></div>
+    </div>
+    <div class="card rank-box">
+      <div class="total-time">週間合計： <span id="totalHoursText">0時間 0分</span></div>
+      <div class="total-sub" id="totalMinsText">（累計 0 分）</div>
+      <div class="rank-badge" id="rankTitle">判定中...</div>
+      <div class="rank-desc" id="rankDesc"></div>
+      <div id="bestRecordArea" style="margin-top:12px; padding-top:10px; border-top:1px solid #332a1d; font-size:0.88rem; color:#dcd3c2;"></div>
+      <button class="btn-shot" onclick="saveWeeklyImage()">レポートを保存（PNG）</button>
+    </div>
+
+    <div class="card">
+      <details id="rankDetails">
+        <summary class="exp-summary">
+          <span style="font-size:0.95rem; color:#f5efe6; font-weight:bold;">◆ ランキング追跡</span>
+          <span class="exp-toggle-icon"></span>
+        </summary>
+
+        <div class="exp-body">
+          <div class="rk-tabs">
+            <button class="rk-tab main-tab active" id="rkTab0" onclick="switchRankSlot(0)">あなたのメインキャラ</button>
+            <button class="rk-tab sub-tab" id="rkTab1" onclick="switchRankSlot(1)">あなたのサブキャラ</button>
+          </div>
+
+          <div class="rk-char-row" style="justify-content:flex-end;">
+            <span style="font-size:0.76rem; color:#bfb5a4; margin-right:auto;">※端末内にのみ保存（外部送信なし）</span>
+            <button style="background:#264d36; border-color:#4f8a63; padding:5px 10px; font-size:0.78rem; white-space:nowrap;" onclick="dlRankTxt()">TXT保存</button>
+            <button style="background:#7f1d1d; border-color:#dc2626; padding:5px 8px; font-size:0.78rem; white-space:nowrap;" onclick="resetRankSlot()">リセット</button>
+          </div>
+
+          <div class="rk-grid">
+            <div class="rk-line">
+              <span class="rk-line-lbl" style="color:#facc15;">あなた　　：</span>
+              <input class="rk-input-sm rk-num" type="text" inputmode="numeric" id="rkMyRank" placeholder="順位">
+              <span class="rk-unit">位</span>
+              <input class="rk-input-sm" style="flex:1;" type="text" id="rkMemo" placeholder="現在Lv・経験値・狩り時間（任意）" onchange="saveRankMeta()">
+            </div>
+
+            <div class="rk-line">
+              <span class="rk-line-lbl" style="color:#67e8f9;">ライバルA ：</span>
+              <input class="rk-input-sm rk-num" type="text" inputmode="numeric" id="rkRival1Rank" placeholder="順位">
+              <span class="rk-unit">位</span>
+              <input class="rk-input-sm" style="flex:1;" type="text" id="rkRival1Name" placeholder="相手のLv・名前・備考（任意）" onchange="saveRankMeta()">
+            </div>
+
+            <div class="rk-line">
+              <span class="rk-line-lbl" style="color:#c084fc;">ライバルB ：</span>
+              <input class="rk-input-sm rk-num" type="text" inputmode="numeric" id="rkRival2Rank" placeholder="順位">
+              <span class="rk-unit">位</span>
+              <input class="rk-input-sm" style="flex:1;" type="text" id="rkRival2Name" placeholder="2人目のLv・備考（空欄OK）" onchange="saveRankMeta()">
+            </div>
+          </div>
+
+          <button style="width:100%; padding:10px; font-size:0.95rem; background:linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color:#5ca374;" onclick="addRankRecord()">
+            記録と判定
+          </button>
+
+          <div class="rk-result-box">
+            <div class="rk-judge" id="rkJudgeArea">
+              あなたの順位と相手の順位（1人または2人）を入力して記録してください
+            </div>
+
+            <div class="rk-chart-head">
+              <span>◆ 順位差の推移（上＝リード / 下＝追い上げ）</span>
+              <div class="rk-rival-sw">
+                <button class="rk-sw-btn sw1 active" id="rkSw1" onclick="switchRankGraphTarget(1)">ライバルA</button>
+                <button class="rk-sw-btn sw2" id="rkSw2" onclick="switchRankGraphTarget(2)">ライバルB</button>
+              </div>
+            </div>
+
+            <div class="rk-graph" id="rkGraphArea">
+              <div class="rk-zero-line"></div>
+            </div>
+
+            <div class="rk-hist" id="rkHistArea"></div>
+
+            <button class="btn-shot" style="margin-top:10px;" onclick="saveRankImage()">ランキング画像を保存（PNG）</button>
+            <div style="text-align:center; font-size:0.78rem; color:#bfb5a4; margin-top:6px;">
+              ※プライバシー保護のため、キャラ名・ライバル名などの備考は画像に含まれません
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+  <script>
+    const KEY_HUNT = 'godiusData_v2';
+
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : fallback;
+      } catch (e) {
+        console.warn(`[Storage Corrupted] ${key}:`, e);
+        try { localStorage.removeItem(key); } catch (_) {}
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (e) {
+        console.warn(`[Storage Save Failed] ${key}:`, e);
+        return false;
+      }
+    }
+
+    function safeGetItem(key, fallback = null) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetItem(key, val) {
+      try {
+        localStorage.setItem(key, String(val));
+      } catch (e) {}
+    }
+
+    function safeRemoveItem(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+    }
+    const KEY_WEEK = 'weeklyPlayTimeMins_v1';
+    const KEY_PREV = 'godiusPrevData_v1';
+    const KEY_EXP = 'godiusExpSession_v1';
+    const DAYS = ['日', '月', '火', '水', '木', '金', '土'];
+    const COLORS = { empty:'#1e1b17', common:'#4ade80', rare:'#3b82f6', epic:'#c084fc', legendary:'#facc15', mythic:'#f8fafc', exotic:'#22d3ee' };
+
+    const rawHunt = safeLoadJSON(KEY_HUNT, {});
+    let huntData = {
+      count: Number.isFinite(rawHunt.count) ? rawHunt.count : 0,
+      totalMin: Number.isFinite(rawHunt.totalMin) ? rawHunt.totalMin : 0,
+      logs: Array.isArray(rawHunt.logs) ? rawHunt.logs : [],
+      playDate: typeof rawHunt.playDate === 'string' ? rawHunt.playDate : undefined
+    };
+
+    let timer = null, mode = 'idle', endTime = 0, durationSec = 600, creditedMin = 0;
+    let pipWin = null;
+
+    const KEY_TIMER = 'godiusTimerState_v1';
+
+    function saveTimerState() {
+      if (mode === 'idle') {
+        safeRemoveItem(KEY_TIMER);
+        try { sessionStorage.removeItem('gadilog_alive'); } catch (e) {}
+      } else {
+        safeSaveJSON(KEY_TIMER, {
+          mode, endTime, durationSec, creditedMin
+        });
+        try { sessionStorage.setItem('gadilog_alive', '1'); } catch (e) {}
+      }
+    }
+
+    function restoreTimerState() {
+      const saved = safeLoadJSON(KEY_TIMER, null);
+      if (!saved || !saved.mode || saved.mode === 'idle') return;
+      if (!Number.isFinite(saved.endTime)) {
+        safeRemoveItem(KEY_TIMER);
+        return;
+      }
+
+      let isSameTabSession = false;
+      try { isSameTabSession = sessionStorage.getItem('gadilog_alive') === '1'; } catch (e) {}
+
+      // アラーム中に「タブを閉じて再起動」した場合は待機中に戻す（F5リロード時はアラーム維持）
+      if (saved.mode === 'alert' && !isSameTabSession) {
+        mode = 'idle';
+        saveTimerState();
+        return;
+      }
+
+      mode = saved.mode;
+      endTime = saved.endTime;
+      durationSec = saved.durationSec || 600;
+      creditedMin = saved.creditedMin || 0;
+      try { sessionStorage.setItem('gadilog_alive', '1'); } catch (e) {}
+
+      if (mode === 'alert') {
+        setTimerUI('⚠️ 10分経過！\n▶ クリックで継続', true);
+      } else if (mode === 'hunt') {
+        // すでに10分経過していた場合は即座に完了精算、残り時間があれば自動再開
+        runTimer(getRemSec(), '狩り中', '⚠️ 10分経過！\n▶ クリックで継続', () => {
+          mode = 'alert';
+          saveTimerState();
+          addLog(`■ 狩り10分完了（累計 ${huntData.totalMin}分）`, endTime);
+        }, true);
+      }
+    }
+
+    // バックグラウンド遅延防止用 Web Worker
+    let timerWorker = null;
+    try {
+      const workerCode = `
+        let intervalId = null;
+        self.onmessage = function(e) {
+          if (e.data === 'start') {
+            clearInterval(intervalId);
+            intervalId = setInterval(() => self.postMessage('tick'), 250);
+          } else if (e.data === 'stop') {
+            clearInterval(intervalId);
+            intervalId = null;
+          }
+        };
+      `;
+      const blob = new Blob([workerCode], { type: 'application/javascript' });
+      timerWorker = new Worker(URL.createObjectURL(blob));
+    } catch (e) {
+      timerWorker = null;
+    }
+
+    function startTick(callback) {
+      stopTick();
+      if (timerWorker) {
+        timerWorker.onmessage = callback;
+        timerWorker.postMessage('start');
+      } else {
+        timer = setInterval(callback, 250);
+      }
+    }
+
+    function stopTick() {
+      if (timerWorker) {
+        timerWorker.postMessage('stop');
+        timerWorker.onmessage = null;
+      }
+      clearInterval(timer);
+      timer = null;
+    }
+
+    function switchTab(n) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === n));
+      document.querySelectorAll('.view').forEach((v, i) => v.classList.toggle('active', i + 1 === n));
+      if (n === 2) renderWeekly();
+    }
+
+
+    function setTimerUI(text, isAlert) {
+      const el = document.getElementById('timer');
+      const txtEl = document.getElementById('timerText');
+      if (txtEl) txtEl.innerText = text;
+      el.classList.toggle('alert-txt', isAlert);
+      document.body.classList.toggle('alert', isAlert);
+      document.body.classList.toggle('idle', !isAlert && mode === 'idle');
+
+      if (pipWin && !pipWin.closed) {
+        const pTimer = pipWin.document.getElementById('pipTimer');
+        const pTimerText = pipWin.document.getElementById('pipTimerText');
+        if (pTimer && pTimerText) {
+          pTimerText.innerText = text;
+          pTimer.classList.toggle('alert-txt', isAlert);
+          pipWin.document.body.classList.toggle('alert', isAlert);
+          pipWin.document.body.classList.toggle('idle', !isAlert && mode === 'idle');
+        }
+      }
+    }
+
+    function formatPiPStats() {
+      const m = String(huntData.totalMin).padStart(4, ' ');
+      const c = String(huntData.count).padStart(3, ' ');
+      return `累計:${m}分（${c}回）`;
+    }
+
+    function syncPiPStats() {
+      if (pipWin && !pipWin.closed) {
+        const pStatsText = pipWin.document.getElementById('pipStatsText');
+        if (pStatsText) {
+          pStatsText.textContent = formatPiPStats();
+        }
+      }
+    }
+
+    function renderHunt() {
+      document.getElementById('cnt').innerText = huntData.count + ' 回';
+      document.getElementById('min').innerText = huntData.totalMin + ' 分';
+
+      const logArea = document.getElementById('logArea');
+      logArea.innerHTML = '';
+      huntData.logs.slice().reverse().forEach(logText => {
+        const line = document.createElement('div');
+        line.textContent = logText;
+        logArea.appendChild(line);
+      });
+
+      safeSaveJSON(KEY_HUNT, huntData);
+      syncPiPStats();
+      if (!huntData.playDate && huntData.totalMin > 0) huntData.playDate = getDateKey(0);
+      if (huntData.playDate) {
+        const wData = safeLoadJSON(KEY_WEEK, {});
+        wData[huntData.playDate] = huntData.totalMin;
+        safeSaveJSON(KEY_WEEK, wData);
+      }
+      renderWeekly();
+    }
+
+    function nowStr(ts = Date.now()) {
+      const d = new Date(ts);
+      return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function stopAlert() {
+      setTimerUI(document.getElementById('timerText').innerText, false);
+    }
+
+    function addLog(msg, ts = Date.now()) {
+      huntData.logs.push(`[${nowStr(ts)}] ${msg}`);
+      renderHunt();
+    }
+
+    function getRemSec() {
+      return Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+    }
+
+    function settle() {
+      if (mode === 'hunt') {
+        if (creditedMin > 0 && creditedMin < 10) {
+          addLog(`▲ 途中切り上げ（＋${creditedMin}分 / 累計 ${huntData.totalMin}分）`);
+        }
+      }
+      mode = 'idle';
+      saveTimerState();
+    }
+
+    function runTimer(sec, label, endMsg, cb, keepCredited = false) {
+      stopTick();
+      endTime = Date.now() + sec * 1000;
+      if (!keepCredited) {
+        durationSec = sec;
+        creditedMin = 0;
+      }
+
+      const updateDisplay = () => {
+        const rem = getRemSec();
+
+        if (mode === 'hunt') {
+          const elapsedMin = Math.min(10, Math.floor((durationSec - rem) / 60));
+          if (elapsedMin > creditedMin) {
+            const diff = elapsedMin - creditedMin;
+            huntData.totalMin += diff;
+            if (expSession.active) {
+              expSession.elapsedMin += diff;
+              safeSaveJSON(KEY_EXP, expSession);
+              renderExpUI();
+            }
+            creditedMin = elapsedMin;
+            saveTimerState(); 
+            renderHunt();
+          }
+        }
+
+        if (rem <= 0) {
+          stopTick();
+          setTimerUI(endMsg, true);
+          if (soundOn) playAlarmSound(); 
+          if (cb) cb();
+          return;
+        }
+        const timeText = `${label}: ${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+        setTimerUI(timeText, false);
+      };
+
+      updateDisplay();
+      startTick(updateDisplay);
+    }
+
+    function startHunt() {
+      stopAlert();
+      if (autoPipOn && 'documentPictureInPicture' in window && (!pipWin || pipWin.closed)) {
+        openPiP(true);
+      }
+      if (mode === 'hunt') settle();
+
+      const todayKey = getDateKey(0);
+      if (huntData.playDate && huntData.playDate !== todayKey) {
+        let backupMsg = '';
+        if (huntData.logs && huntData.logs.length > 0) {
+          safeSaveJSON(KEY_PREV, huntData);
+          backupMsg = ' / 前回ログ退避済・TXT保存可';
+        }
+        const prevDate = huntData.playDate;
+        const prevMin = huntData.totalMin;
+        huntData = { count: 0, totalMin: 0, logs: [], playDate: todayKey };
+        addLog(`★ 日付変更リセット（前回 ${prevDate}: ${prevMin}分${backupMsg}）`);
+      }
+
+      huntData.playDate = todayKey;
+      huntData.count++;
+      mode = 'hunt'; 
+      runTimer(600, '狩り中', '⚠️ 10分経過！\n▶ クリックで継続', () => {
+        mode = 'alert';
+        saveTimerState(); 
+        addLog(`■ 狩り10分完了（累計 ${huntData.totalMin}分）`, endTime);
+      });
+      saveTimerState();
+    }
+
+    function goAway() {
+      if (document.body.classList.contains('alert')) {
+        mode = 'idle';
+        saveTimerState();
+        stopAlert();
+        setTimerUI('待機中: 10:00', false);
+        return;
+      }
+
+      stopAlert();
+      settle();
+      stopTick();
+      setTimerUI('休止中: 10:00', false);
+      addLog('・ 休止');
+    }
+
+    function saveMemo() {
+      const el = document.getElementById('memo');
+      if (!el.value.trim()) return;
+      addLog(`＞ ${el.value.trim()}`);
+      el.value = '';
+    }
+
+    function dlTxt() {
+      const prev = safeLoadJSON(KEY_PREV, null);
+      const hasToday = huntData.logs && huntData.logs.length > 0;
+      const hasPrev = prev && prev.logs && prev.logs.length > 0;
+
+      if (!hasToday && !hasPrev) return alert('ログがありません');
+
+      let txt = '';
+      let fileNameDate = huntData.playDate || getDateKey(0);
+
+      if (hasToday) {
+        txt += `=== ガディログ（${huntData.playDate || getDateKey(0)}） ===\n累計: ${huntData.totalMin}分（サイクル数: ${huntData.count}回）\n\n` + huntData.logs.join('\n');
+      } else if (hasPrev) {
+        fileNameDate = prev.playDate || 'prev';
+      }
+
+      if (hasPrev) {
+        if (hasToday) txt += `\n\n========================================\n\n`;
+        txt += `=== 【前回】ガディログ（${prev.playDate || '前回分'}） ===\n累計: ${prev.totalMin}分（サイクル数: ${prev.count}回）\n\n` + prev.logs.join('\n');
+      }
+
+      txt += `\n\n---\nツール制作：みいちゃん`;
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+      a.download = `godius_log_${fileNameDate}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function resetHunt() {
+      if (!confirm('本日のタイマー回数・活動ログ（前回退避分も含む）・時給計測をすべてリセットしますか？\n（※週間グラフの「今日」の記録も0にリセットされます）')) return;
+      stopTick();
+      const todayKey = getDateKey(0);
+      huntData = { count: 0, totalMin: 0, logs: [], playDate: todayKey };
+      safeRemoveItem(KEY_PREV);
+      resetExpSession(); 
+      mode = 'idle';
+      saveTimerState();
+      setTimerUI('待機中: 10:00', false);
+      renderHunt();
+    }
+
+    function getGameDate(off = 0) {
+      const d = new Date();
+      d.setHours(d.getHours() - 5);
+      d.setDate(d.getDate() + off);
+      return d;
+    }
+
+    function getDateKey(off = 0) {
+      const d = getGameDate(off);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function getDisplayDate(off = 0) {
+      const d = getGameDate(off);
+      return `${d.getMonth()+1}/${d.getDate()}<br>(${DAYS[d.getDay()]})`;
+    }
+
+    function resetWeekly() {
+      if (!confirm('週間グラフおよび自己ベストを消去しますか？')) return;
+      safeRemoveItem(KEY_WEEK);
+      renderWeekly();
+    }
+
+    function getStackedGauge(val) {
+      if (val <= 0) return { bg: COLORS.empty, fill: COLORS.empty, pct: 0, fx: '' };
+      const mod = val % 120;
+      const pct = (mod === 0) ? 100 : Math.round((mod / 120) * 100);
+      if (val <= 120) return { bg: COLORS.empty, fill: COLORS.common, pct, fx: '' };
+      if (val <= 240) return { bg: COLORS.common, fill: COLORS.rare, pct, fx: '' };
+      if (val <= 360) return { bg: COLORS.rare, fill: COLORS.epic, pct, fx: '' };
+      if (val <= 480) return { bg: COLORS.epic, fill: COLORS.legendary, pct, fx: '' };
+      if (val <= 600) return { bg: COLORS.legendary, fill: COLORS.mythic, pct, fx: 'platinum' };
+      if (val < 720)  return { bg: COLORS.mythic, fill: COLORS.exotic, pct, fx: 'exotic' };
+      return { bg: COLORS.mythic, fill: COLORS.exotic, pct: 100, fx: 'exotic' };
+    }
+
+    function getRankInfo(totalMins) {
+      const h = totalMins / 60;
+      if (h < 7)  return { t: '・ 休止・冬眠勢', c: '#9ca3af', d: '今は休息期間。まずは週7時間（1日1h）を目指そう！' };
+      if (h < 14) return { t: '◇ ログイン勢', c: '#4ade80', d: '日課やイベントをコツコツ楽しむマイペースな旅人' };
+      if (h < 28) return { t: '◆ カジュアル勢', c: '#3b82f6', d: '私生活と狩りを両立するバランス派の冒険者' };
+      if (h < 42) return { t: '☆ やり込み勢', c: '#c084fc', d: '自由時間の多くを狩場に注ぎ込む熱心なプレイヤー' };
+      if (h < 56) return { t: '★ ガチ勢', c: '#facc15', d: '生活の中心にGODIUSがある揺るぎない情熱の持ち主' };
+      if (h < 70) return { t: '★★ 廃人', c: '#f8fafc', d: '圧倒的な集中力で狩場を駆け抜ける歴戦の猛者' };
+      return { t: '★★★ 伝説の廃人', c: '#22d3ee', d: 'GODIUSの歴史に名を刻む生ける伝説の体現者' };
+    }
+
+    function renderWeekly() {
+      const data = safeLoadJSON(KEY_WEEK, {});
+      const chart = document.getElementById('chartArea');
+      chart.innerHTML = '';
+      let totalMins = 0;
+      for (let i = -6; i <= 0; i++) {
+        const val = data[getDateKey(i)] || 0;
+        const isToday = (i === 0);
+        totalMins += val;
+        const g = getStackedGauge(val);
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        const fxClass = g.fx === 'exotic' ? 'exotic-fx' : (g.fx === 'platinum' ? 'platinum-fx' : '');
+        const bgClass = g.bg === COLORS.mythic ? 'platinum-bg' : '';
+        col.innerHTML = `
+          <div class="bar-val">${val > 0 ? val + '分' : ''}</div>
+          <div class="bar-wrap ${bgClass}" style="background:${g.bg};">
+            <div class="bar-fill ${fxClass}" style="height:${g.pct}%; background:${g.fill};"></div>
+          </div>
+          <div class="bar-label ${isToday ? 'today-txt' : ''}">${getDisplayDate(i)}</div>
+        `;
+        chart.appendChild(col);
+      }
+
+      document.getElementById('totalHoursText').innerText = `${Math.floor(totalMins/60)}時間 ${totalMins%60}分`;
+      document.getElementById('totalMinsText').innerText = `（累計 ${totalMins} 分）`;
+
+      const r = getRankInfo(totalMins);
+      const isLegend = (totalMins >= 4200);
+      const isPlatinum = (totalMins >= 3360 && totalMins < 4200);
+      const b = document.getElementById('rankTitle');
+      b.classList.toggle('rank-platinum', isPlatinum);
+
+      if (isPlatinum) {
+        b.innerHTML = `<span>${r.t}</span>`;
+        b.style.color = '';
+        b.style.borderColor = '';
+        b.style.boxShadow = '';
+        b.style.textShadow = 'none';
+      } else {
+        b.innerText = r.t;
+        b.style.color = isLegend ? '#cffafe' : r.c;
+        b.style.borderColor = r.c;
+        if (isLegend) {
+          b.style.boxShadow = '0 0 18px rgba(34, 211, 238, 0.75), inset 0 0 10px rgba(34, 211, 238, 0.35)';
+          b.style.textShadow = '0 0 8px rgba(34, 211, 238, 0.8)';
+        } else {
+          b.style.boxShadow = 'none';
+          b.style.textShadow = 'none';
+        }
+      }
+
+      document.getElementById('rankDesc').innerText = r.d;
+
+      let bestMins = totalMins;
+      const keys = Object.keys(data);
+      if (keys.length > 0) {
+        const minDate = new Date(keys.sort()[0] + 'T00:00:00');
+        const todayDate = getGameDate(0);
+        todayDate.setHours(0, 0, 0, 0);
+        for (let d = new Date(minDate); d <= todayDate; d.setDate(d.getDate() + 1)) {
+          let sum7 = 0;
+          for (let j = -6; j <= 0; j++) {
+            const tmp = new Date(d);
+            tmp.setDate(tmp.getDate() + j);
+            const k = `${tmp.getFullYear()}-${String(tmp.getMonth()+1).padStart(2,'0')}-${String(tmp.getDate()).padStart(2,'0')}`;
+            sum7 += data[k] || 0;
+          }
+          if (sum7 > bestMins) bestMins = sum7;
+        }
+      }
+      const bestR = getRankInfo(bestMins);
+      const isNewRecord = (totalMins > 0 && totalMins >= bestMins);
+      const bestEl = document.getElementById('bestRecordArea');
+      if (bestEl) {
+        if (bestMins <= 0) {
+          bestEl.innerHTML = '👑 週間自己ベスト：まだ記録がありません';
+        } else {
+          const isBestPlat = (bestMins >= 3360 && bestMins < 4200);
+          const isBestLeg = (bestMins >= 4200);
+          let titleHtml = `<span style="color:${bestR.c}; font-weight:bold;">${bestR.t}</span>`;
+          if (isBestPlat) {
+            titleHtml = `<span style="background:linear-gradient(135deg,#78716c 0%,#fffbeb 30%,#a8a29e 55%,#ffffff 80%,#78716c 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 4px rgba(254,249,195,0.65));font-weight:bold;">${bestR.t}</span>`;
+          }else if (isBestLeg) {
+            titleHtml = `<span style="color:#cffafe; text-shadow:0 0 6px #22d3ee; font-weight:bold;">${bestR.t}</span>`;
+          }
+          const badge = isNewRecord ? ' <span style="color:#facc15; font-weight:bold;">★NEW RECORD!</span>' : '';
+          bestEl.innerHTML = `👑 週間自己ベスト：<strong style="color:#facc15;">${Math.floor(bestMins/60)}時間 ${bestMins%60}分</strong>（${titleHtml}）${badge}`;
+        }
+      }
+    }
+
+    async function openPiP(isAuto = false) {
+      if (!('documentPictureInPicture' in window)) {
+        if (!isAuto) {
+          alert('お使いのブラウザは最前面ミニ小窓（PiP）に対応していません。\nPC版の Google Chrome または Microsoft Edge でご利用ください。');
+        }
+        return;
+      }
+
+      if (pipWin && !pipWin.closed) {
+        if (!isAuto) pipWin.focus();
+        return;
+      }
+
+      try {
+        pipWin = await documentPictureInPicture.requestWindow({
+          width: 220,
+          height: 175
+        });
+
+        const style = pipWin.document.createElement('style');
+        style.textContent = `
+          body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif; background: #12100e; color: #f5efe6; margin: 0; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; border: 2px solid #786342; }
+          @keyframes flashBg {
+            0%, 100% { background: #12100e; border-color: #786342; box-shadow: none; }
+            50% { background: #dc2626; border-color: #facc15; box-shadow: inset 0 0 24px #facc15; }
+          }
+
+          @keyframes spinHand {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          body:not(.idle):not(.alert) .clock-hand {
+            transform-origin: 32px 34px;
+            animation: spinHand 12s linear infinite;
+          }
+
+          body.idle .sub-row { display: none; }
+          body.idle .btn-group { flex: 1; margin: 7px 0; }
+          body.idle .btn-main { height: 100%; font-size: 1.04rem; }
+
+          body:not(.idle):not(.alert) .btn-main { display: none; }
+          body:not(.idle):not(.alert) .btn-group { flex: 1; margin: 7px 0; }
+          body:not(.idle):not(.alert) .sub-row { height: 100%; }
+          body:not(.idle):not(.alert) .btn-stop { font-size: 1.04rem; }
+
+          body.alert { animation: flashBg 0.5s infinite; cursor: pointer; }
+          body.alert .btn-group { margin-bottom: 0; }
+          body.alert .btn-stop { position: relative; padding: 6px 2px; }
+          body.alert .btn-stop::after { content: ""; position: absolute; left: -10px; right: -10px; top: 0; bottom: -10px; }
+
+          body.alert .btn-main { display: none; }
+          body.alert .stats { display: none; }
+          body.alert .pip-timer-icon { display: none; }
+          body.alert .timer.alert-txt { flex: 1; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.4; font-size: 1.15rem; padding: 5px 4px; margin-bottom: 4px; }
+          .timer { position: relative; display: flex; align-items: center; justify-content: center; font-family: "Consolas", "Courier New", monospace; text-align: center; font-size: 1.12rem; font-weight: bold; color: #fbbf24; padding: 9px 4px 9px 10px; border: 1px solid #6b593e; border-radius: 2px; background: #0f0d0b; white-space: nowrap; }
+          .pip-timer-icon { position: absolute; left: 13px; }
+          .timer.alert-txt { color: #ffffff; background: #dc2626; border-color: #fca5a5; cursor: pointer; }
+          .btn-group { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+          button { border: 1px solid rgba(255,255,255,0.25); border-radius: 2px; font-weight: bold; cursor: pointer; color: #ffffff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85); transition: 0.1s; }
+          button:active { transform: scale(0.98); }
+          .btn-main { width: 100%; padding: 6px 4px; font-size: 0.96rem; background: linear-gradient(180deg, #2f6642 0%, #1f472d 100%); border-color: #5ca374; white-space: nowrap; }
+          .sub-row { display: flex; }
+          .btn-stop { width: 100%; padding: 4px 2px; font-size: 0.82rem; background: linear-gradient(180deg, #5a4678 0%, #3d2e54 100%); border-color: #886bb3; white-space: nowrap; }
+          .stats { text-align: center; font-size: 0.82rem; color: #facc15; font-weight: bold; background: #0f0d0b; border: 1px solid #4a3f2f; padding: 3px 2px 3px 8px; border-radius: 2px; white-space: pre; font-variant-numeric: tabular-nums; }
+          @keyframes keyWarnFlash {
+            0%, 40% {
+              background: rgba(250, 204, 21, 0.95);
+              color: #12100e;
+              box-shadow: inset 0 0 30px #dc2626, 0 0 25px #facc15;
+            }
+            20%, 60% {
+              background: rgba(220, 38, 38, 0.95);
+              color: #ffffff;
+              box-shadow: inset 0 0 30px #facc15, 0 0 25px #ef4444;
+            }
+            100% {
+              background: rgba(18, 16, 14, 0.92);
+              color: #facc15;
+              box-shadow: none;
+            }
+          }
+          .focus-guide {
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 16, 14, 0.92);
+            color: #facc15;
+            border: 3px solid #facc15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.92rem;
+            font-weight: bold;
+            line-height: 1.4;
+            padding: 6px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.12s;
+            z-index: 99;
+          }
+          body.key-warn .focus-guide {
+            opacity: 1;
+            animation: keyWarnFlash 0.7s ease-out;
+          }
+        `;
+        pipWin.document.head.appendChild(style);
+
+        const isAlertNow = document.body.classList.contains('alert');
+        if (isAlertNow) pipWin.document.body.classList.add('alert');
+        else if (mode === 'idle') pipWin.document.body.classList.add('idle');
+
+        pipWin.document.body.innerHTML = `
+          <div class="timer ${isAlertNow ? 'alert-txt' : ''}" id="pipTimer">
+            <svg class="pip-timer-icon" viewBox="0 0 64 64" width="24" height="24" style="flex-shrink:0;">
+              <defs>
+                <linearGradient id="pipG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+                <linearGradient id="pipB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+              </defs>
+              <g transform="rotate(35 32 34)"><rect x="29" y="4" width="6" height="5" rx="1" fill="url(#pipG)"/><rect x="27" y="1" width="10" height="4" rx="1.5" fill="url(#pipG)"/></g>
+              <circle cx="32" cy="34" r="22" fill="#0f0d0b" stroke="url(#pipG)" stroke-width="4.5"/>
+              <path class="clock-hand" d="M32 34 L45 21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="32,3 36.5,11 36.5,46 27.5,46 27.5,11" fill="url(#pipB)" stroke="#334155" stroke-width="0.8"/>
+              <line x1="32" y1="5" x2="32" y2="45" stroke="#64748b" stroke-width="1"/>
+              <circle cx="32" cy="34" r="4.2" fill="url(#pipG)" stroke="#12100e" stroke-width="1"/>
+              <rect x="21" y="45" width="22" height="4.5" rx="2" fill="url(#pipG)" stroke="#451a03" stroke-width="0.8"/>
+              <rect x="29.5" y="49.5" width="5" height="9" fill="#92400e" stroke="url(#pipG)" stroke-width="1"/>
+              <circle cx="32" cy="60" r="3" fill="url(#pipG)"/>
+            </svg>
+            <span id="pipTimerText">${document.getElementById('timer').innerText}</span>
+          </div>
+          <div class="btn-group">
+            <button class="btn-main" id="pipStartBtn">狩り開始（10分）</button>
+            <div class="sub-row">
+              <button class="btn-stop" id="pipStopBtn">休止</button>
+            </div>
+          </div>
+          <div class="stats" id="pipStats"><span id="pipStatsText">${formatPiPStats()}</span></div>
+          <div class="focus-guide">⚠️ 小窓が選択中です！<br>ゲームをクリックしてください</div>
+        `;
+
+        pipWin.document.getElementById('pipStartBtn').onclick = () => startHunt();
+        pipWin.document.getElementById('pipStopBtn').onclick = () => goAway();
+
+        pipWin.document.body.onclick = (e) => {
+          if (!pipWin.document.body.classList.contains('alert')) return;
+          if (e.target.closest('#pipStopBtn')) return;
+
+          const stopBtn = pipWin.document.getElementById('pipStopBtn');
+          if (stopBtn && e.clientY >= stopBtn.getBoundingClientRect().top) {
+            goAway();
+            return;
+          }
+          startHunt();
+        };
+        pipWin.addEventListener('pagehide', () => { pipWin = null; });
+
+        let warnTimer = null;
+        pipWin.addEventListener('keydown', (e) => {
+          if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+          e.preventDefault();
+          if (e.repeat) return;
+
+          playFocusWarnSound();
+
+          const pBody = pipWin.document.body;
+          pBody.classList.remove('key-warn');
+          void pBody.offsetWidth;
+          pBody.classList.add('key-warn');
+
+          clearTimeout(warnTimer);
+          warnTimer = setTimeout(() => {
+            if (pipWin && !pipWin.closed) {
+              pipWin.document.body.classList.remove('key-warn');
+            }
+          }, 1400);
+        });
+
+      } catch (err) {
+        if (!isAuto) alert('ミニ小窓を開けませんでした: ' + err.message);
+      }
+    }
+
+    function saveWeeklyImage() {
+      const data = safeLoadJSON(KEY_WEEK, {});
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 495;
+      const ctx = canvas.getContext('2d');
+      if (!ctx.roundRect) {
+        ctx.roundRect = function(x, y, w, h, r) {
+          if (w < 2 * r) r = w / 2;
+          if (h < 2 * r) r = h / 2;
+          this.moveTo(x + r, y);
+          this.arcTo(x + w, y, x + w, y + h, r);
+          this.arcTo(x + w, y + h, x, y + h, r);
+          this.arcTo(x, y + h, x, y, r);
+          this.arcTo(x, y, x + w, y, r);
+        };
+      }
+
+      ctx.fillStyle = '#12100e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#1c1915';
+      ctx.fillRect(16, 16, 568, 463);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#6b593e';
+      ctx.strokeRect(16, 16, 568, 463);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#2b2419';
+      ctx.strokeRect(21, 21, 558, 453);
+
+      ctx.font = 'bold 22px serif';
+      const titleText = 'ガディログ 週間プレイレポート';
+      const iconSize = 26;
+      const gap = 8;
+      const textW = ctx.measureText(titleText).width;
+      const totalTitleW = iconSize + gap + textW;
+      const startX = 300 - totalTitleW / 2;
+
+      ctx.save();
+      ctx.translate(startX, 34);
+      const s = iconSize / 64;
+      ctx.scale(s, s);
+
+      const gGrad = ctx.createLinearGradient(0, 0, 64, 64);
+      gGrad.addColorStop(0, '#fef08a');
+      gGrad.addColorStop(0.5, '#eab308');
+      gGrad.addColorStop(1, '#a16207');
+
+      const bGrad = ctx.createLinearGradient(27.5, 0, 36.5, 0);
+      bGrad.addColorStop(0, '#cbd5e1');
+      bGrad.addColorStop(0.5, '#ffffff');
+      bGrad.addColorStop(1, '#94a3b8');
+
+      ctx.fillStyle = '#1c1915';
+      ctx.strokeStyle = '#786342';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, 64, 64, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(32, 34);
+      ctx.rotate((35 * Math.PI) / 180);
+      ctx.translate(-32, -34);
+      ctx.fillStyle = gGrad;
+      ctx.beginPath();
+      ctx.roundRect(29, 4, 6, 5, 1);
+      ctx.roundRect(27, 1, 10, 4, 1.5);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#0f0d0b';
+      ctx.strokeStyle = gGrad;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(32, 34, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(32, 34);
+      ctx.lineTo(45, 21);
+      ctx.stroke();
+
+      ctx.fillStyle = bGrad;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(32, 3);
+      ctx.lineTo(36.5, 11);
+      ctx.lineTo(36.5, 46);
+      ctx.lineTo(27.5, 46);
+      ctx.lineTo(27.5, 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(32, 5);
+      ctx.lineTo(32, 45);
+      ctx.stroke();
+
+      ctx.fillStyle = gGrad;
+      ctx.strokeStyle = '#12100e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(32, 34, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.roundRect(21, 45, 22, 4.5, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = gGrad;
+      ctx.lineWidth = 1;
+      ctx.fillRect(29.5, 49.5, 5, 9);
+      ctx.strokeRect(29.5, 49.5, 5, 9);
+
+      ctx.fillStyle = gGrad;
+      ctx.beginPath();
+      ctx.arc(32, 60, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#eab308';
+      ctx.textAlign = 'left';
+      ctx.fillText('ガディログ 週間プレイレポート', startX + iconSize + gap, 55);
+      ctx.textAlign = 'center';
+
+      const startD = getGameDate(-6);
+      const endD = getGameDate(0);
+      ctx.fillStyle = '#9c9283';
+      ctx.font = '14px sans-serif';
+      ctx.fillText(`集計期間: ${startD.getMonth()+1}/${startD.getDate()} 〜 ${endD.getMonth()+1}/${endD.getDate()}`, 300, 78);
+
+      ctx.fillStyle = '#100e0c';
+      ctx.fillRect(32, 94, 536, 200);
+      ctx.strokeStyle = '#383024';
+      ctx.strokeRect(32, 94, 536, 200);
+
+      let totalMins = 0;
+      const barW = 44;
+      const barMaxH = 120;
+      const baseY = 250;
+
+      for (let i = -6; i <= 0; i++) {
+        const idx = i + 6;
+        const val = data[getDateKey(i)] || 0;
+        const isToday = (i === 0);
+        totalMins += val;
+        const g = getStackedGauge(val);
+        const cx = 80 + idx * 73;
+        const bx = cx - barW / 2;
+
+        if (val > 0) {
+          ctx.fillStyle = '#eab308';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillText(`${val}分`, cx, baseY - barMaxH - 8);
+        }
+
+        if (g.bg === COLORS.mythic) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(254, 249, 195, 0.65)';
+          ctx.shadowBlur = 9;
+          const pBgGrad = ctx.createLinearGradient(bx, baseY - barMaxH, bx + barW, baseY);
+          pBgGrad.addColorStop(0, '#a8a29e');
+          pBgGrad.addColorStop(0.32, '#fffbeb');
+          pBgGrad.addColorStop(0.52, '#d6d3d1');
+          pBgGrad.addColorStop(0.7, '#ffffff');
+          pBgGrad.addColorStop(1, '#a8a29e');
+          ctx.fillStyle = pBgGrad;
+          ctx.fillRect(bx, baseY - barMaxH, barW, barMaxH);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(255, 251, 235, 0.9)';
+          ctx.fillRect(bx, baseY - barMaxH, barW, 1.5);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = g.bg;
+          ctx.fillRect(bx, baseY - barMaxH, barW, barMaxH);
+        }
+
+        const fillH = Math.round((barMaxH * g.pct) / 100);
+        if (fillH > 0) {
+          ctx.save();
+          if (g.fx === 'exotic') {
+            ctx.shadowColor = '#22d3ee';
+            ctx.shadowBlur = 22;
+            ctx.fillStyle = g.fill;
+            ctx.fillRect(bx, baseY - fillH, barW, fillH);
+            ctx.fillRect(bx, baseY - fillH, barW, fillH);
+            ctx.shadowBlur = 0;
+            const grad = ctx.createLinearGradient(bx, 0, bx + barW, 0);
+            grad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
+            grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.15)');
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0.75)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(bx, baseY - fillH, barW, fillH);
+
+          } else if (g.fx === 'platinum') {
+            ctx.shadowColor = 'rgba(254, 249, 195, 0.65)';
+            ctx.shadowBlur = 9;
+            const pGrad = ctx.createLinearGradient(bx, baseY - fillH, bx + barW, baseY);
+            pGrad.addColorStop(0, '#a8a29e');
+            pGrad.addColorStop(0.32, '#fffbeb');
+            pGrad.addColorStop(0.52, '#d6d3d1');
+            pGrad.addColorStop(0.7, '#ffffff');
+            pGrad.addColorStop(1, '#a8a29e');
+            ctx.fillStyle = pGrad;
+            ctx.fillRect(bx, baseY - fillH, barW, fillH);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = 'rgba(255, 251, 235, 0.9)';
+            ctx.fillRect(bx, baseY - fillH, barW, 1.5);
+          } else {
+            ctx.fillStyle = g.fill;
+            ctx.fillRect(bx, baseY - fillH, barW, fillH);
+          }
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = '#3d3427';
+        ctx.strokeRect(bx, baseY - barMaxH, barW, barMaxH);
+
+        const d = getGameDate(i);
+        ctx.fillStyle = isToday ? '#eab308' : '#9c9283';
+        ctx.font = isToday ? 'bold 12px sans-serif' : '12px sans-serif';
+        ctx.fillText(`${d.getMonth()+1}/${d.getDate()}`, cx, baseY + 18);
+        ctx.fillText(`(${DAYS[d.getDay()]})`, cx, baseY + 34);
+      }
+
+      const r = getRankInfo(totalMins);
+      const isLegend = (totalMins >= 4200);
+      const isPlatinum = (totalMins >= 3360 && totalMins < 4200);
+
+      const prefix = '週間合計: ';
+      const goldTxt = `${Math.floor(totalMins/60)}時間 ${totalMins%60}分`;
+      const suffix = `（累計 ${totalMins}分）`;
+      ctx.font = 'bold 18px sans-serif';
+      const w1 = ctx.measureText(prefix).width;
+      const w2 = ctx.measureText(goldTxt).width;
+      const w3 = ctx.measureText(suffix).width;
+      let curX = 300 - (w1 + w2 + w3) / 2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#e2dacb';
+      ctx.fillText(prefix, curX, 330); curX += w1;
+      ctx.fillStyle = '#facc15';
+      ctx.fillText(goldTxt, curX, 330); curX += w2;
+      ctx.fillStyle = '#e2dacb';
+      ctx.fillText(suffix, curX, 330);
+      ctx.textAlign = 'center';
+
+      ctx.save();
+      if (isLegend) {
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 18;
+      } else if (isPlatinum) {
+        ctx.shadowColor = '#fef9c3';
+        ctx.shadowBlur = 16;
+      }
+      ctx.fillStyle = '#100e0c';
+      ctx.fillRect(160, 348, 280, 44);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = isPlatinum ? '#fffbeb' : r.c;
+      ctx.strokeRect(160, 348, 280, 44);
+
+      if (isPlatinum) {
+        const textGrad = ctx.createLinearGradient(220, 355, 380, 385);
+        textGrad.addColorStop(0, '#a8a29e');
+        textGrad.addColorStop(0.32, '#fffbeb');
+        textGrad.addColorStop(0.52, '#d6d3d1');
+        textGrad.addColorStop(0.7, '#ffffff');
+        textGrad.addColorStop(1, '#a8a29e');
+        ctx.fillStyle = textGrad;
+      } else {
+        ctx.fillStyle = isLegend ? '#cffafe' : r.c;
+      }
+      ctx.font = 'bold 21px serif';
+      ctx.fillText(r.t, 300, 377);
+      ctx.restore();
+
+      ctx.fillStyle = '#cfc6b6';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(r.d, 300, 416);
+
+      let bestMins = totalMins;
+      const keys = Object.keys(data);
+      if (keys.length > 0) {
+        const minDate = new Date(keys.sort()[0] + 'T00:00:00');
+        const todayDate = getGameDate(0);
+        todayDate.setHours(0, 0, 0, 0);
+        for (let d = new Date(minDate); d <= todayDate; d.setDate(d.getDate() + 1)) {
+          let sum7 = 0;
+          for (let j = -6; j <= 0; j++) {
+            const tmp = new Date(d);
+            tmp.setDate(tmp.getDate() + j);
+            const k = `${tmp.getFullYear()}-${String(tmp.getMonth()+1).padStart(2,'0')}-${String(tmp.getDate()).padStart(2,'0')}`;
+            sum7 += data[k] || 0;
+          }
+          if (sum7 > bestMins) bestMins = sum7;
+        }
+      }
+
+      ctx.strokeStyle = '#332a1d';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(40, 434);
+      ctx.lineTo(560, 434);
+      ctx.stroke();
+
+      ctx.font = 'bold 13px sans-serif';
+      if (bestMins <= 0) {
+        ctx.fillStyle = '#dcd3c2';
+        ctx.textAlign = 'center';
+        ctx.fillText('👑 週間自己ベスト：まだ記録がありません', 300, 458);
+      } else {
+        const bestR = getRankInfo(bestMins);
+        const isNewRecord = (totalMins > 0 && totalMins >= bestMins);
+        const isBestPlat = (bestMins >= 3360 && bestMins < 4200);
+        const isBestLeg = (bestMins >= 4200);
+
+        const p1 = '👑 週間自己ベスト：';
+        const p2 = `${Math.floor(bestMins/60)}時間 ${bestMins%60}分`;
+        const p3 = '（';
+        const p4 = bestR.t;
+        const p5 = '）';
+        const p6 = isNewRecord ? ' ★NEW RECORD!' : '';
+
+        const bw1 = ctx.measureText(p1).width;
+        const bw2 = ctx.measureText(p2).width;
+        const bw3 = ctx.measureText(p3).width;
+        const bw4 = ctx.measureText(p4).width;
+        const bw5 = ctx.measureText(p5).width;
+        const bw6 = ctx.measureText(p6).width;
+
+        let bxCur = 300 - (bw1 + bw2 + bw3 + bw4 + bw5 + bw6) / 2;
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#dcd3c2';
+        ctx.fillText(p1, bxCur, 458); bxCur += bw1;
+
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(p2, bxCur, 458); bxCur += bw2;
+
+        ctx.fillStyle = '#dcd3c2';
+        ctx.fillText(p3, bxCur, 458); bxCur += bw3;
+
+        ctx.save();
+        if (isBestPlat) {
+          const bGrad = ctx.createLinearGradient(bxCur, 446, bxCur + bw4, 462);
+          bGrad.addColorStop(0, '#a8a29e');
+          bGrad.addColorStop(0.32, '#fffbeb');
+          bGrad.addColorStop(0.52, '#d6d3d1');
+          bGrad.addColorStop(0.7, '#ffffff');
+          bGrad.addColorStop(1, '#a8a29e');
+          ctx.fillStyle = bGrad;
+        } else if (isBestLeg) {
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 8;
+          ctx.fillStyle = '#cffafe';
+        } else {
+          ctx.fillStyle = bestR.c;
+        }
+        ctx.fillText(p4, bxCur, 458);
+        ctx.restore();
+        bxCur += bw4;
+
+        ctx.fillStyle = '#dcd3c2';
+        ctx.fillText(p5, bxCur, 458); bxCur += bw5;
+
+        if (isNewRecord) {
+          ctx.fillStyle = '#facc15';
+          ctx.fillText(p6, bxCur, 458);
+        }
+      }
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `godius_weekly_${getDateKey(0)}.png`;
+      a.click();
+    }
+
+    function checkAutoReset() {
+      const todayKey = getDateKey(0);
+      if (mode === 'idle' && !safeGetItem(KEY_TIMER) && huntData.playDate && huntData.playDate !== todayKey) {
+        let backupMsg = '';
+        if (huntData.logs && huntData.logs.length > 0) {
+          safeSaveJSON(KEY_PREV, huntData);
+          backupMsg = '（前回ログは退避済・TXT保存ボタンで保存可）';
+        }
+        huntData = { count: 0, totalMin: 0, logs: [`★ 29時（朝5時）経過により自動リセット${backupMsg}`], playDate: todayKey };
+      }
+    }
+
+    const KEY_SOUND = 'godiusSound_v1';
+    const KEY_VOL = 'godiusVol_v1';
+    let soundOn = safeGetItem(KEY_SOUND) === 'true';
+    const parsedVol = parseInt(safeGetItem(KEY_VOL, '30'), 10);
+    let alarmVol = Number.isFinite(parsedVol) ? Math.min(100, Math.max(0, parsedVol)) : 30;
+
+    let audioCtx = null;
+
+    function playAlarmSound(repeat = 3) {
+      if (alarmVol <= 0) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const gainPeak = (alarmVol / 100) * 0.5;
+        const timings = [];
+        for (let i = 0; i < repeat; i++) {
+          timings.push(i * 1.2, i * 1.2 + 0.16);
+        }
+        timings.forEach((delay, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = idx % 2 === 0 ? 880 : 1174.66;
+          gain.gain.setValueAtTime(gainPeak, audioCtx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + delay);
+          osc.stop(audioCtx.currentTime + delay + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    function playFocusWarnSound() {
+      if (alarmVol <= 0) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const gainPeak = (alarmVol / 100) * 0.45;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(gainPeak, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.13);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function onVolumeInput(val) {
+      alarmVol = parseInt(val, 10);
+      document.getElementById('volVal').innerText = alarmVol + '%';
+    }
+
+    function onVolumeChange(val) {
+      alarmVol = parseInt(val, 10);
+      safeSetItem(KEY_VOL, alarmVol);
+      if (soundOn && alarmVol > 0) playAlarmSound(1);
+    }
+
+    const rawExp = safeLoadJSON(KEY_EXP, {});
+    let expSession = {
+      active: Boolean(rawExp.active),
+      startPct: Number.isFinite(rawExp.startPct) ? rawExp.startPct : null,
+      elapsedMin: Number.isFinite(rawExp.elapsedMin) ? rawExp.elapsedMin : 0,
+      lastResultHtml: typeof rawExp.lastResultHtml === 'string' ? rawExp.lastResultHtml : ''
+    };
+
+    function renderExpUI() {
+      const startInput = document.getElementById('expStartInput');
+      const resArea = document.getElementById('expResultArea');
+      if (expSession.active && expSession.startPct !== null) {
+        document.getElementById('expDetails').open = true;
+        if (document.activeElement !== startInput) {
+          startInput.value = expSession.startPct.toFixed(5);
+        }
+        if (expSession.lastResultHtml) {
+          resArea.innerHTML = expSession.lastResultHtml + `<div style="font-size:0.82rem; color:#dcd3c2; margin-top:4px;">（現在の計測経過時間: ${expSession.elapsedMin}分）</div>`;
+        } else {
+          resArea.innerHTML = `計測中（開始: <span class="exp-highlight">${expSession.startPct.toFixed(5)}%</span> / 経過: <span class="exp-highlight">${expSession.elapsedMin}分</span>）<br>狩りを進めて現在％を入力し「計算＆記録」を押してください`;
+        }
+      } else {
+        resArea.innerHTML = '開始％を入力して「開始セット」を押してください';
+      }
+    }
+
+    function parseExpVal(str) {
+      const half = String(str).trim()
+        .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[．。・]/g, '.')
+        .replace(/[%％]/g, '');
+      if (!/^\d+(\.\d+)?$/.test(half)) return NaN;
+      return parseFloat(half);
+    }
+
+    function setExpStart(presetVal = null) {
+      const input = document.getElementById('expStartInput');
+      const rawVal = presetVal !== null ? presetVal : parseExpVal(input.value);
+      if (isNaN(rawVal) || rawVal < 0 || rawVal >= 100) {
+        alert('開始％は 0.00000 〜 99.99999 の範囲で入力してください');
+        return;
+      }
+      const val = Math.floor(rawVal * 100000 + 1e-9) / 100000;
+      expSession = { active: true, startPct: val, elapsedMin: 0, lastResultHtml: '' };
+      input.value = val.toFixed(5);
+      document.getElementById('expNowInput').value = '';
+      safeSaveJSON(KEY_EXP, expSession);
+      renderExpUI();
+      addLog(`◆ 時給計測開始（開始: ${val.toFixed(5)}%）`);
+    }
+
+    function calcExpRate() {
+      if (!expSession.active || expSession.startPct === null) {
+        alert('先に「開始％」を入力して「開始セット」を押してください');
+        return;
+      }
+      const nowInput = document.getElementById('expNowInput');
+      const rawVal = parseExpVal(nowInput.value);
+      if (isNaN(rawVal) || rawVal < 0 || rawVal >= 100) {
+        alert('現在％は 0.00000 〜 99.99999 の範囲で入力してください');
+        return;
+      }
+
+      const nowVal = Math.floor(rawVal * 100000 + 1e-9) / 100000;
+      nowInput.value = nowVal.toFixed(5);
+
+      if (nowVal <= expSession.startPct) {
+        if (confirm(`現在％（${nowVal.toFixed(5)}%）が開始％（${expSession.startPct.toFixed(5)}%）以下です。\nレベルアップした場合、この現在％を新しいレベルの「開始％」として再セットしますか？`)) {
+          setExpStart(nowVal);
+        }
+        return;
+      }
+      if (expSession.elapsedMin < 1) {
+        alert('狩り時間が1分未満のため計算できません。\nタイマーを1分以上回してから計測してください。');
+        return;
+      }
+
+      const gainedPct = nowVal - expSession.startPct;
+      const hourlyPct = gainedPct / (expSession.elapsedMin / 60);
+      const remPct = 100 - nowVal;
+      const remHoursTotal = remPct / hourlyPct;
+      let remH = Math.floor(remHoursTotal);
+      let remM = Math.round((remHoursTotal - remH) * 60);
+      if (remM === 60) {
+        remH += 1;
+        remM = 0;
+      }
+      const timeStr = remH > 0 ? `約 ${remH}時間 ${remM}分` : `約 ${remM}分`;
+
+      expSession.lastResultHtml = `
+        現在時給：<span class="exp-highlight">+${hourlyPct.toFixed(5)}% / h</span>（+${gainedPct.toFixed(5)}% / ${expSession.elapsedMin}分）<br>
+        LvUPまで：<span class="exp-highlight">${timeStr}</span>（残り ${remPct.toFixed(5)}%）
+      `;
+      safeSaveJSON(KEY_EXP, expSession);
+      renderExpUI();
+      addLog(`◆ 時給: +${hourlyPct.toFixed(5)}%/h（${nowVal.toFixed(5)}%到達 / LvUPまで${timeStr}）`);
+    }
+
+    function resetExpSession() {
+      expSession = { active: false, startPct: null, elapsedMin: 0, lastResultHtml: '' };
+      document.getElementById('expStartInput').value = '';
+      document.getElementById('expNowInput').value = '';
+      safeSaveJSON(KEY_EXP, expSession);
+      renderExpUI();
+    }
+
+    renderExpUI();
+
+
+    const KEY_AUTO_PIP = 'godiusAutoPip_v1';
+    let autoPipOn = safeGetItem(KEY_AUTO_PIP) !== 'false'; // 初期値はON
+
+    function updateAutoPipUI() {
+      const btn = document.getElementById('autoPipBtn');
+      if (!btn) return;
+      if (autoPipOn) {
+        btn.innerText = '自動起動：ON';
+        btn.style.background = 'linear-gradient(180deg, #2f6642 0%, #1f472d 100%)';
+        btn.style.borderColor = '#5ca374';
+        btn.style.color = '#ffffff';
+      } else {
+        btn.innerText = '自動起動：OFF';
+        btn.style.background = '#2b251d';
+        btn.style.borderColor = '#786342';
+        btn.style.color = '#dcd3c2';
+      }
+      const subText = document.getElementById('pipSubText');
+      if (subText) {
+        subText.innerText = autoPipOn
+          ? '狩り開始で小窓が自動起動（ゲームはウィンドウモード推奨）'
+          : '小窓の自動起動はOFF中（上のボタンから手動で開けます）';
+      }
+    }
+
+    function toggleAutoPip() {
+      autoPipOn = !autoPipOn;
+      safeSetItem(KEY_AUTO_PIP, autoPipOn);
+      updateAutoPipUI();
+    }
+
+    function updateSoundUI() {
+      const btn = document.getElementById('soundBtn');
+      if (!btn) return;
+      if (soundOn) {
+        btn.innerText = '完了音：ON';
+        btn.style.background = 'linear-gradient(180deg, #2f6642 0%, #1f472d 100%)';
+        btn.style.borderColor = '#5ca374';
+        btn.style.color = '#ffffff';
+      } else {
+        btn.innerText = '完了音：OFF';
+        btn.style.background = '#2b251d';
+        btn.style.borderColor = '#786342';
+        btn.style.color = '#dcd3c2';
+      }
+      const slider = document.getElementById('volSlider');
+      const volText = document.getElementById('volVal');
+      if (slider) slider.value = alarmVol;
+      if (volText) volText.innerText = alarmVol + '%';
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      safeSetItem(KEY_SOUND, soundOn);
+      updateSoundUI();
+      if (soundOn) playAlarmSound(1);
+    }
+
+    updateSoundUI();
+    updateAutoPipUI();
+
+    checkAutoReset();
+    renderHunt();
+    restoreTimerState(); 
+
+    setInterval(() => {
+      checkAutoReset();
+      renderHunt();
+    }, 60000);
+
+    // 複数タブ同時起動の防止
+    if ('BroadcastChannel' in window) {
+      const tabChannel = new BroadcastChannel('gadilog_tab_lock');
+      tabChannel.postMessage('ping');
+      tabChannel.onmessage = (e) => {
+        if (e.data === 'ping') {
+          tabChannel.postMessage('pong');
+        } else if (e.data === 'pong') {
+          stopTick();
+          document.body.innerHTML = `
+            <div style="background:#1c1915; border:2px solid #dc2626; padding:24px; border-radius:4px; text-align:center; margin-top:40px;">
+              <h2 style="color:#facc15; margin-top:0;">⚠️ すでに別タブで起動中です</h2>
+              <p style="line-height:1.7; color:#f5efe6;">記録データの重複・上書きを防ぐため、ガディログは同時に1つのタブでのみ利用できます。</p>
+              <p style="font-size:0.9rem; color:#dcd3c2;">このタブを閉じて、すでに開いているタブをご利用ください。</p>
+            </div>
+          `;
+        }
+      };
+    }
+
+    // アラーム中のF5キー誤爆防止（通常時はリロード可）
+    window.addEventListener('keydown', (e) => {
+      if (mode === 'alert' && e.key === 'F5') {
+        e.preventDefault();
+        const sub = document.getElementById('pipSubText');
+        if (sub) {
+          sub.innerText = '⚠️ アラーム中です！ゲーム画面をクリックしてからF5を押してください';
+          sub.style.color = '#facc15';
+          sub.style.fontWeight = 'bold';
+          setTimeout(() => {
+            updateAutoPipUI();
+            sub.style.color = '';
+            sub.style.fontWeight = '';
+          }, 3000);
+        }
+      }
+    });
+
+    const KEY_RANK = 'godiusRankTrack_v1';
+    function getDefaultSlotName(idx) {
+      return idx === 0 ? 'あなたのメインキャラ' : 'あなたのサブキャラ';
+    }
+
+
+    function createEmptyRankSlot(idx) {
+      return {
+        name: '',
+        myMemo: '',
+        r1Name: '',
+        r2Name: '',
+        records: []
+      };
+    }
+
+    const rawRankStore = safeLoadJSON(KEY_RANK, {});
+    let rankStore = {
+      activeSlot: [0, 1].includes(rawRankStore.activeSlot) ? rawRankStore.activeSlot : 0,
+      graphTarget: [1, 2].includes(rawRankStore.graphTarget) ? rawRankStore.graphTarget : 1,
+      slots: Array.isArray(rawRankStore.slots) && rawRankStore.slots.length >= 2
+        ? [0, 1].map(i => {
+            const s = rawRankStore.slots[i];
+            const defName = getDefaultSlotName(i);
+            const rawName = typeof s?.name === 'string' ? s.name.trim() : '';
+            const cleanName = (!rawName || rawName === `キャラ${i + 1}` || rawName === defName) ? '' : rawName;
+            const rawMyMemo = typeof s?.myMemo === 'string' ? s.myMemo.trim() : '';
+            const rawR1 = typeof s?.r1Name === 'string' ? s.r1Name.trim() : '';
+            const rawR2 = typeof s?.r2Name === 'string' ? s.r2Name.trim() : '';
+            return {
+              name: cleanName,
+              myMemo: rawMyMemo,
+              r1Name: (!rawR1 || rawR1 === '相手1' || rawR1 === 'ライバルA') ? '' : rawR1,
+              r2Name: (!rawR2 || rawR2 === '相手2' || rawR2 === 'ライバルB') ? '' : rawR2,
+              records: Array.isArray(s?.records) ? s.records : []
+            };
+          })
+        : [createEmptyRankSlot(0), createEmptyRankSlot(1)]
+    };
+
+    function saveRankStore() {
+      safeSaveJSON(KEY_RANK, rankStore);
+    }
+
+    function getCurrentRankSlot() {
+      return rankStore.slots[rankStore.activeSlot];
+    }
+
+    function getDisplaySlotName(idx) {
+      const s = rankStore.slots[idx];
+      return (s && s.name) ? s.name : getDefaultSlotName(idx);
+    }
+
+    function getDisplayRivalName(slot, num) {
+      const base = num === 1 ? 'ライバルA' : 'ライバルB';
+      const memo = num === 1 ? slot.r1Name : slot.r2Name;
+      return memo ? `${base}【${memo}】` : base;
+    }
+
+    function saveRankMeta() {
+      const slot = getCurrentRankSlot();
+      slot.myMemo = document.getElementById('rkMemo').value.trim();
+      slot.r1Name = document.getElementById('rkRival1Name').value.trim();
+      slot.r2Name = document.getElementById('rkRival2Name').value.trim();
+      saveRankStore();
+      renderRankUI();
+    }
+
+    function switchRankSlot(idx) {
+      rankStore.activeSlot = idx;
+      saveRankStore();
+      document.getElementById('rkMyRank').value = '';
+      document.getElementById('rkRival1Rank').value = '';
+      document.getElementById('rkRival2Rank').value = '';
+      document.getElementById('rkMemo').value = '';
+      renderRankUI();
+    }
+
+    function switchRankGraphTarget(target) {
+      rankStore.graphTarget = target;
+      saveRankStore();
+      renderRankUI();
+    }
+
+    function parseRankInt(str) {
+      const half = String(str).trim()
+        .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[位,\s]/g, '');
+      if (!/^\d+$/.test(half)) return NaN;
+      return parseInt(half, 10);
+    }
+
+    function formatDiffJudge(label, prevDiff, currDiff, rivalColor = '#67e8f9') {
+      if (currDiff === 0) {
+        return `👑 <strong>${label}</strong> と <span style="color:#ffffff;font-weight:bold;">同順位（0位差）</span> に並びました！`;
+      }
+      const isLead = currDiff > 0;
+      const absCurr = Math.abs(currDiff);
+
+      if (prevDiff === null || prevDiff === undefined) {
+        return isLead
+          ? `👑 <strong>${label}</strong> に <span style="color:#facc15;font-weight:bold;">${absCurr}位リード</span> 中です`
+          : `🔥 <strong>${label}</strong> まで <span style="color:${rivalColor};font-weight:bold;">あと ${absCurr}位差</span> です`;
+      }
+
+      const delta = currDiff - prevDiff;
+      if (prevDiff < 0 && currDiff > 0) {
+        return `👑 <strong>${label}</strong> を <span style="color:#facc15;font-weight:bold;">逆転！</span>（現在 ${absCurr}位リード）`;
+      }
+      if (prevDiff > 0 && currDiff < 0) {
+        return `💥 <strong>${label}</strong> に <span style="color:#f87171;font-weight:bold;">逆転されました</span>（現在 ${absCurr}位差で追い上げ）`;
+      }
+
+      if (isLead) {
+        if (delta > 0) return `👑 <strong>${label}</strong> とのリードが <span style="color:#facc15;font-weight:bold;">+${delta}位拡大</span>（現在 ${absCurr}位リード）`;
+        if (delta < 0) return `⚠️ <strong>${label}</strong> が <span style="color:#fbbf24;font-weight:bold;">${Math.abs(delta)}位接近</span>（残り ${absCurr}位リード）`;
+        return `👑 <strong>${label}</strong> とのリード維持（現在 ${absCurr}位リード）`;
+      } else {
+        if (delta > 0) return `🔥 <strong>${label}</strong> との差が <span style="color:${rivalColor};font-weight:bold;">${delta}位縮まりました！</span>（あと ${absCurr}位差）`;
+        if (delta < 0) return `⚠️ <strong>${label}</strong> との差が <span style="color:#f87171;font-weight:bold;">${Math.abs(delta)}位開きました</span>（現在 ${absCurr}位差）`;
+        return `◆ <strong>${label}</strong> との差はキープ（現在 ${absCurr}位差）`;
+      }
+    }
+
+    function addRankRecord() {
+      const myVal = parseRankInt(document.getElementById('rkMyRank').value);
+      const r1Val = parseRankInt(document.getElementById('rkRival1Rank').value);
+      const r2Val = parseRankInt(document.getElementById('rkRival2Rank').value);
+      const memoVal = document.getElementById('rkMemo').value.trim();
+
+      if (!Number.isFinite(myVal) || myVal < 1) {
+        alert('「あなた」の順位を1以上の数字で入力してください');
+        return;
+      }
+      const hasR1 = Number.isFinite(r1Val) && r1Val >= 1;
+      const hasR2 = Number.isFinite(r2Val) && r2Val >= 1;
+      if (!hasR1 && !hasR2) {
+        alert('「ライバルA」または「ライバルB」の少なくともどちらかの順位を入力してください');
+        return;
+      }
+
+      saveRankMeta();
+      const slot = getCurrentRankSlot();
+      const rec = {
+        ts: Date.now(),
+        my: myVal,
+        r1: hasR1 ? r1Val : null,
+        r2: hasR2 ? r2Val : null,
+        memo: memoVal
+      };
+      slot.records.push(rec);
+      if (slot.records.length > 100) slot.records.shift();
+
+      if (hasR1 && !hasR2) rankStore.graphTarget = 1;
+      if (!hasR1 && hasR2) rankStore.graphTarget = 2;
+
+      saveRankStore();
+      document.getElementById('rkMyRank').value = '';
+      document.getElementById('rkRival1Rank').value = '';
+      document.getElementById('rkRival2Rank').value = '';
+      renderRankUI();
+    }
+
+    // 予備：最新1件の取り消し用
+    /*
+    function undoRankRecord() {
+      const slot = getCurrentRankSlot();
+      if (slot.records.length === 0) return;
+      const dispName = getDisplaySlotName(rankStore.activeSlot);
+      if (!confirm(`「${dispName}」の最新1件の記録を取り消しますか？`)) return;
+      slot.records.pop();
+      saveRankStore();
+      renderRankUI();
+    }
+    */
+
+    function resetRankSlot() {
+      const dispName = getDisplaySlotName(rankStore.activeSlot);
+      if (!confirm(`「${dispName}」の履歴・ライバルメモをすべてリセットしますか？`)) return;
+      rankStore.slots[rankStore.activeSlot] = createEmptyRankSlot(rankStore.activeSlot);
+      document.getElementById('rkMyRank').value = '';
+      document.getElementById('rkRival1Rank').value = '';
+      document.getElementById('rkRival2Rank').value = '';
+      document.getElementById('rkMemo').value = '';
+      saveRankStore();
+      renderRankUI();
+    }
+
+    function dlRankTxt() {
+      const slot = getCurrentRankSlot();
+      if (slot.records.length === 0) return alert('出力するランキング履歴がありません。\n先に順位を入力して「記録と判定」を押してください。');
+
+      const dispName = getDisplaySlotName(rankStore.activeSlot);
+      const r1Disp = getDisplayRivalName(slot, 1);
+      const r2Disp = getDisplayRivalName(slot, 2);
+
+      const lines = slot.records.map(r => {
+        const d1 = r.r1 !== null ? (r.r1 - r.my) : 0;
+        const d2 = r.r2 !== null ? (r.r2 - r.my) : 0;
+        const p1 = r.r1 !== null ? ` / ${r1Disp}:${r.r1}位(差${d1 > 0 ? '+' + d1 : d1})` : '';
+        const p2 = r.r2 !== null ? ` / ${r2Disp}:${r.r2}位(差${d2 > 0 ? '+' + d2 : d2})` : '';
+        const m = r.memo ? ` [${r.memo}]` : '';
+        return `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
+      });
+
+      const txt = `=== ガディログ ランキング履歴（${dispName}） ===\n※差の表記：プラス＝自分が上位（リード）、マイナス＝相手が上位（追い上げ）\n\n` + lines.join('\n') + `\n\n---\n※この記録は端末内にのみ保存されています`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+      a.download = `godius_rank_${dispName}_${getDateKey(0)}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+  function renderRankUI() {
+    if (rankStore.slots.some(s => s.records && s.records.length > 0)) {
+      const rkDet = document.getElementById('rankDetails');
+      if (rkDet) rkDet.open = true;
+    }
+    rankStore.slots.forEach((s, i) => {
+      const tab = document.getElementById(`rkTab${i}`);
+      if (tab) {
+        tab.innerText = getDefaultSlotName(i);
+        tab.classList.toggle('active', i === rankStore.activeSlot);
+      }
+    });
+
+    const slot = getCurrentRankSlot();
+    document.getElementById('rkMemo').value = slot.myMemo || '';
+    document.getElementById('rkRival1Name').value = slot.r1Name;
+    document.getElementById('rkRival2Name').value = slot.r2Name;
+
+      const r1Disp = getDisplayRivalName(slot, 1);
+      const r2Disp = getDisplayRivalName(slot, 2);
+
+      const sw1 = document.getElementById('rkSw1');
+      const sw2 = document.getElementById('rkSw2');
+      sw1.innerText = 'ライバルA';
+      sw2.innerText = 'ライバルB';
+      sw1.classList.toggle('active', rankStore.graphTarget === 1);
+      sw2.classList.toggle('active', rankStore.graphTarget === 2);
+
+      const judgeEl = document.getElementById('rkJudgeArea');
+      if (slot.records.length === 0) {
+        judgeEl.innerHTML = 'あなたの順位と相手の順位（1人または2人）を入力して記録してください';
+      } else {
+        const latest = slot.records[slot.records.length - 1];
+        const msgs = [];
+        if (latest.r1 !== null) {
+          const prevR1Rec = [...slot.records.slice(0, -1)].reverse().find(x => x.r1 !== null);
+          const prevDiff1 = prevR1Rec ? (prevR1Rec.r1 - prevR1Rec.my) : null;
+          msgs.push(formatDiffJudge(r1Disp, prevDiff1, latest.r1 - latest.my, '#67e8f9'));
+        }
+        if (latest.r2 !== null) {
+          const prevR2Rec = [...slot.records.slice(0, -1)].reverse().find(x => x.r2 !== null);
+          const prevDiff2 = prevR2Rec ? (prevR2Rec.r2 - prevR2Rec.my) : null;
+          msgs.push(formatDiffJudge(r2Disp, prevDiff2, latest.r2 - latest.my, '#c084fc'));
+        }
+        judgeEl.innerHTML = msgs.join('<br>');
+      }
+
+      const graphEl = document.getElementById('rkGraphArea');
+      graphEl.innerHTML = '';
+      const targetKey = rankStore.graphTarget === 1 ? 'r1' : 'r2';
+      const validRecs = slot.records.filter(r => r[targetKey] !== null);
+
+      if (validRecs.length === 0) {
+        graphEl.innerHTML = '<div class="rk-zero-line"></div>';
+        const emptyMsg = document.createElement('div');
+        emptyMsg.style.cssText = 'font-size:0.8rem; color:#9c9283; z-index:2;';
+        emptyMsg.innerText = `${rankStore.graphTarget === 1 ? 'ライバルA' : 'ライバルB'} の記録がまだありません`;
+        graphEl.appendChild(emptyMsg);
+      } else {
+        const diffs = validRecs.map(r => r[targetKey] - r.my); // +がリード(上), -が追走(下)
+        const maxAbs = Math.max(1, ...diffs.map(d => Math.abs(d)));
+        const W = 460, H = 148, topY = 20, botY = 122, midY = (topY + botY) / 2, halfH = (botY - topY) / 2;
+        const leftX = 56, rightX = W - 22;
+        const plotW = rightX - leftX;
+        const stepX = validRecs.length === 1 ? 0 : plotW / (validRecs.length - 1);
+
+        let maxLeadIdx = -1, maxLeadVal = 0;
+        let maxChaseIdx = -1, maxChaseVal = 0;
+        diffs.forEach((d, idx) => {
+          if (d > maxLeadVal) { maxLeadVal = d; maxLeadIdx = idx; }
+          if (d < maxChaseVal) { maxChaseVal = d; maxChaseIdx = idx; }
+        });
+        const lastIdx = validRecs.length - 1;
+
+        const pts = validRecs.map((r, idx) => {
+          const diff = diffs[idx];
+          const x = validRecs.length === 1 ? (leftX + rightX) / 2 : Number((leftX + idx * stepX).toFixed(1));
+          const ratio = diff / maxAbs;
+          const y = Number((midY - ratio * halfH).toFixed(1));
+          const d = new Date(r.ts);
+          const dateLabel = `${d.getMonth() + 1}/${d.getDate()}`;
+          return { x, y, diff, dateLabel, idx };
+        });
+
+        const polyPts = pts.map(p => `${p.x},${p.y}`).join(' ');
+        const lineColor = rankStore.graphTarget === 1 ? '#67e8f9' : '#c084fc';
+        const firstDate = pts[0].dateLabel;
+        const lastDate = pts[lastIdx].dateLabel;
+
+        let svgHtml = `
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" style="display:block; overflow:visible;">
+
+            <line x1="${leftX}" y1="${topY}" x2="${rightX}" y2="${topY}" stroke="#2b2419" stroke-width="1" />
+            <line x1="${leftX}" y1="${midY}" x2="${rightX}" y2="${midY}" stroke="#6b593e" stroke-width="1" stroke-dasharray="4 3" />
+            <line x1="${leftX}" y1="${botY}" x2="${rightX}" y2="${botY}" stroke="#2b2419" stroke-width="1" />
+            <line x1="${leftX}" y1="${topY}" x2="${leftX}" y2="${botY}" stroke="#4a3f2f" stroke-width="1" />
+
+            <text x="${leftX - 5}" y="${topY + 4}" text-anchor="end" fill="#facc15" font-size="10" font-weight="bold">+${maxAbs}</text>
+            <text x="${leftX - 5}" y="${midY + 3}" text-anchor="end" fill="#9c9283" font-size="10">0</text>
+            <text x="${leftX - 5}" y="${botY + 3}" text-anchor="end" fill="${lineColor}" font-size="10" font-weight="bold">-${maxAbs}</text>
+
+            <text x="${leftX}" y="${H - 3}" text-anchor="start" fill="#bdb3a2" font-size="10">${firstDate}</text>
+            <text x="${(leftX + rightX) / 2}" y="${H - 3}" text-anchor="middle" fill="#9c9283" font-size="10">全${pts.length}回推移</text>
+            <text x="${rightX}" y="${H - 3}" text-anchor="end" fill="#bdb3a2" font-size="10">${lastDate}</text>
+        `;
+
+        if (pts.length >= 2) {
+          const zeroRatio = Math.round(((midY - topY) / (botY - topY)) * 100);
+          svgHtml += `
+            <defs>
+              <linearGradient id="rkLineGrad" x1="0" y1="${topY}" x2="0" y2="${botY}" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#facc15" />
+                <stop offset="${zeroRatio}%" stop-color="#facc15" />
+                <stop offset="${zeroRatio}%" stop-color="${lineColor}" />
+                <stop offset="100%" stop-color="${lineColor}" />
+              </linearGradient>
+            </defs>
+            <polyline fill="none" stroke="url(#rkLineGrad)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyPts}" />
+          `;
+        }
+
+        pts.forEach(p => {
+          const isLast = p.idx === lastIdx;
+          const isFirst = p.idx === 0;
+          const isPeakLead = p.idx === maxLeadIdx;
+          const isPeakChase = p.idx === maxChaseIdx;
+          const isSpecial = isLast || isPeakLead || isPeakChase;
+
+          if (pts.length > 20 && !isSpecial && !isFirst) return;
+
+          const isLead = p.diff > 0;
+          const isChase = p.diff < 0;
+          const dotColor = isLead ? '#facc15' : (isChase ? lineColor : '#ffffff');
+          const rSize = isLast ? 5 : (isSpecial ? 4 : 3);
+
+          svgHtml += `<circle cx="${p.x}" cy="${p.y}" r="${rSize}" fill="${dotColor}" stroke="#0f0d0b" stroke-width="1.4" />`;
+
+          if (isSpecial) {
+            const diffStr = isLead ? `+${p.diff}` : `${p.diff}`;
+            const labelY = isLead ? (p.y - 7) : (isChase ? (p.y + 14) : (p.y - 7));
+            const anchor = isLast ? 'end' : (p.x < leftX + 25 ? 'start' : 'middle');
+            const fWeight = isLast ? 'bold' : 'normal';
+            const fSize = isLast ? 11 : 9.5;
+            svgHtml += `<text x="${p.x}" y="${labelY}" text-anchor="${anchor}" fill="${dotColor}" font-size="${fSize}" font-weight="${fWeight}">${diffStr}</text>`;
+          }
+        });
+
+        svgHtml += `</svg>`;
+        graphEl.innerHTML = svgHtml;
+      }
+
+      const histEl = document.getElementById('rkHistArea');
+      if (slot.records.length === 0) {
+        histEl.innerHTML = '<div style="color:#9c9283;">履歴はまだありません</div>';
+      } else {
+        histEl.innerHTML = '';
+        slot.records.slice().reverse().forEach(r => {
+          const line = document.createElement('div');
+          const d1 = r.r1 !== null ? (r.r1 - r.my) : 0;
+          const d2 = r.r2 !== null ? (r.r2 - r.my) : 0;
+          const p1 = r.r1 !== null ? ` ／ ${r1Disp}:${r.r1}位(${d1 > 0 ? '+' + d1 : d1})` : '';
+          const p2 = r.r2 !== null ? ` ／ ${r2Disp}:${r.r2}位(${d2 > 0 ? '+' + d2 : d2})` : '';
+          const m = r.memo ? ` [${r.memo}]` : '';
+          line.textContent = `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
+          histEl.appendChild(line);
+        });
+      }
+    }
+    function saveRankImage() {
+      const slot = getCurrentRankSlot();
+      const targetKey = rankStore.graphTarget === 1 ? 'r1' : 'r2';
+      const validRecs = slot.records.filter(r => r[targetKey] !== null);
+      if (validRecs.length === 0) {
+        alert('保存するグラフデータがありません。\n先に順位を入力して「記録と判定」を押してください。');
+        return;
+      }
+
+      const slotLabel = rankStore.activeSlot === 0 ? 'メインキャラ' : 'サブキャラ';
+      const rivalLabel = rankStore.graphTarget === 1 ? 'ライバルA' : 'ライバルB';
+      const lineColor = rankStore.graphTarget === 1 ? '#67e8f9' : '#c084fc';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 420;
+      const ctx = canvas.getContext('2d');
+      if (!ctx.roundRect) {
+        ctx.roundRect = function(x, y, w, h, r) {
+          if (w < 2 * r) r = w / 2;
+          if (h < 2 * r) r = h / 2;
+          this.moveTo(x + r, y);
+          this.arcTo(x + w, y, x + w, y + h, r);
+          this.arcTo(x + w, y + h, x, y + h, r);
+          this.arcTo(x, y + h, x, y, r);
+          this.arcTo(x, y, x + w, y, r);
+        };
+      }
+
+      ctx.fillStyle = '#12100e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#1c1915';
+      ctx.fillRect(16, 16, 568, 388);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#6b593e';
+      ctx.strokeRect(16, 16, 568, 388);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#2b2419';
+      ctx.strokeRect(21, 21, 558, 378);
+
+      ctx.font = 'bold 21px serif';
+      const titleText = 'ガディログ ランキング推移レポート';
+      const iconSize = 24;
+      const gap = 8;
+      const textW = ctx.measureText(titleText).width;
+      const startX = 300 - (iconSize + gap + textW) / 2;
+
+      ctx.save();
+      ctx.translate(startX, 33);
+      ctx.scale(iconSize / 64, iconSize / 64);
+      const gGrad = ctx.createLinearGradient(0, 0, 64, 64);
+      gGrad.addColorStop(0, '#fef08a'); gGrad.addColorStop(0.5, '#eab308'); gGrad.addColorStop(1, '#a16207');
+      const bGrad = ctx.createLinearGradient(27.5, 0, 36.5, 0);
+      bGrad.addColorStop(0, '#cbd5e1'); bGrad.addColorStop(0.5, '#ffffff'); bGrad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = '#1c1915'; ctx.strokeStyle = '#786342'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(0, 0, 64, 64, 14); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(32, 34); ctx.rotate((35 * Math.PI) / 180); ctx.translate(-32, -34);
+      ctx.fillStyle = gGrad; ctx.beginPath(); ctx.roundRect(29, 4, 6, 5, 1); ctx.roundRect(27, 1, 10, 4, 1.5); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#0f0d0b'; ctx.strokeStyle = gGrad; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(32, 34, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(32, 34); ctx.lineTo(45, 21); ctx.stroke();
+      ctx.fillStyle = bGrad; ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(32, 3); ctx.lineTo(36.5, 11); ctx.lineTo(36.5, 46); ctx.lineTo(27.5, 46); ctx.lineTo(27.5, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(32, 5); ctx.lineTo(32, 45); ctx.stroke();
+      ctx.fillStyle = gGrad; ctx.strokeStyle = '#12100e'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(32, 34, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#451a03'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.roundRect(21, 45, 22, 4.5, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#92400e'; ctx.strokeStyle = gGrad; ctx.lineWidth = 1; ctx.fillRect(29.5, 49.5, 5, 9); ctx.strokeRect(29.5, 49.5, 5, 9);
+      ctx.fillStyle = gGrad; ctx.beginPath(); ctx.arc(32, 60, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#eab308';
+      ctx.textAlign = 'left';
+      ctx.fillText(titleText, startX + iconSize + gap, 53);
+      ctx.textAlign = 'center';
+
+      const firstD = new Date(validRecs[0].ts);
+      const lastD = new Date(validRecs[validRecs.length - 1].ts);
+      const spanStr = `${firstD.getMonth()+1}/${firstD.getDate()} 〜 ${lastD.getMonth()+1}/${lastD.getDate()}`;
+      ctx.fillStyle = '#9c9283';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`対象：${slotLabel} vs ${rivalLabel}（集計：${spanStr} / 全${validRecs.length}回）`, 300, 77);
+
+      const gx = 36, gy = 94, gw = 528, gh = 210;
+      ctx.fillStyle = '#100e0c';
+      ctx.fillRect(gx, gy, gw, gh);
+      ctx.strokeStyle = '#383024';
+      ctx.strokeRect(gx, gy, gw, gh);
+
+      const diffs = validRecs.map(r => r[targetKey] - r.my);
+      const maxAbs = Math.max(1, ...diffs.map(d => Math.abs(d)));
+      const topY = gy + 28, botY = gy + gh - 34, midY = (topY + botY) / 2, halfH = (botY - topY) / 2;
+      const leftX = gx + 54, rightX = gx + gw - 28;
+      const plotW = rightX - leftX;
+      const stepX = validRecs.length === 1 ? 0 : plotW / (validRecs.length - 1);
+
+      ctx.strokeStyle = '#2b2419'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(leftX, topY); ctx.lineTo(rightX, topY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(leftX, botY); ctx.lineTo(rightX, botY); ctx.stroke();
+      ctx.strokeStyle = '#4a3f2f';
+      ctx.beginPath(); ctx.moveTo(leftX, topY); ctx.lineTo(leftX, botY); ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#6b593e';
+      ctx.beginPath(); ctx.moveTo(leftX, midY); ctx.lineTo(rightX, midY); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#facc15'; ctx.fillText(`+${maxAbs}`, leftX - 8, topY + 4);
+      ctx.fillStyle = '#9c9283'; ctx.fillText('0', leftX - 8, midY + 4);
+      ctx.fillStyle = lineColor;  ctx.fillText(`-${maxAbs}`, leftX - 8, botY + 4);
+
+      ctx.textAlign = 'center';
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#bdb3a2';
+      ctx.fillText(`${firstD.getMonth()+1}/${firstD.getDate()}`, leftX, gy + gh - 10);
+      ctx.fillText('上＝リード / 下＝追い上げ', (leftX + rightX) / 2, gy + gh - 10);
+      ctx.fillText(`${lastD.getMonth()+1}/${lastD.getDate()}`, rightX, gy + gh - 10);
+
+      let maxLeadIdx = -1, maxLeadVal = 0, maxChaseIdx = -1, maxChaseVal = 0;
+      diffs.forEach((d, idx) => {
+        if (d > maxLeadVal) { maxLeadVal = d; maxLeadIdx = idx; }
+        if (d < maxChaseVal) { maxChaseVal = d; maxChaseIdx = idx; }
+      });
+      const lastIdx = validRecs.length - 1;
+
+      const pts = validRecs.map((r, idx) => {
+        const diff = diffs[idx];
+        const x = validRecs.length === 1 ? (leftX + rightX) / 2 : leftX + idx * stepX;
+        const y = midY - (diff / maxAbs) * halfH;
+        return { x, y, diff, idx };
+      });
+
+      if (pts.length >= 2) {
+        const lineGrad = ctx.createLinearGradient(0, topY, 0, botY);
+        const zRatio = Math.max(0, Math.min(1, (midY - topY) / (botY - topY)));
+        lineGrad.addColorStop(0, '#facc15');
+        lineGrad.addColorStop(zRatio, '#facc15');
+        lineGrad.addColorStop(zRatio, lineColor);
+        lineGrad.addColorStop(1, lineColor);
+
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+      }
+
+      pts.forEach(p => {
+        const isLast = p.idx === lastIdx;
+        const isFirst = p.idx === 0;
+        const isSpecial = isLast || p.idx === maxLeadIdx || p.idx === maxChaseIdx;
+        if (pts.length > 20 && !isSpecial && !isFirst) return;
+
+        const isLead = p.diff > 0;
+        const isChase = p.diff < 0;
+        const dotColor = isLead ? '#facc15' : (isChase ? lineColor : '#ffffff');
+        const rSize = isLast ? 5.5 : (isSpecial ? 4.2 : 3.2);
+
+        ctx.fillStyle = dotColor;
+        ctx.strokeStyle = '#0f0d0b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rSize, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (isSpecial) {
+          const diffStr = isLead ? `+${p.diff}` : `${p.diff}`;
+          const labelY = isLead ? (p.y - 9) : (isChase ? (p.y + 17) : (p.y - 9));
+          ctx.textAlign = isLast ? 'right' : (p.x < leftX + 25 ? 'left' : 'center');
+          ctx.font = isLast ? 'bold 13px sans-serif' : '11px sans-serif';
+          ctx.fillStyle = dotColor;
+          ctx.fillText(diffStr, p.x, labelY);
+        }
+      });
+
+      const latestRec = validRecs[lastIdx];
+      const latestDiff = diffs[lastIdx];
+      let statusTxt = '';
+      let statusCol = '#f5efe6';
+      if (latestDiff === 0) {
+        statusTxt = `最新記録：現在 ${latestRec.my}位（${rivalLabel} と同順位・0位差）`;
+        statusCol = '#ffffff';
+      } else if (latestDiff > 0) {
+        statusTxt = `最新記録：現在 ${latestRec.my}位（${rivalLabel} に ${latestDiff}位リード中）`;
+        statusCol = '#facc15';
+      } else {
+        statusTxt = `最新記録：現在 ${latestRec.my}位（${rivalLabel} まであと ${Math.abs(latestDiff)}位差）`;
+        statusCol = lineColor;
+      }
+
+      ctx.fillStyle = '#100e0c';
+      ctx.fillRect(36, 318, 528, 38);
+      ctx.strokeStyle = '#4a3f2f';
+      ctx.strokeRect(36, 318, 528, 38);
+
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillStyle = statusCol;
+      ctx.fillText(statusTxt, 300, 342);
+
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = '#9c9283';
+      ctx.fillText('※プライバシー保護のため備考メモは非表示で出力されています', 300, 380);
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `godius_rank_${slotLabel}_${getDateKey(0)}.png`;
+      a.click();
+    }
+    renderRankUI();
+
+  </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f4f8f332272b497ca2c44d73eaba094b"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
