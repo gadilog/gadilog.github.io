@@ -2398,7 +2398,7 @@
 
       const delta = currDiff - prevDiff;
       if (prevDiff < 0 && currDiff > 0) {
-        return `👑 <strong>${label}</strong> を <span style="color:#facc15;font-weight:bold;">逆転！</span>（現在 ${absCurr}位リード）`;
+        return `👑 <strong>${label}</strong> を <span style="color:#facc15;font-weight:bold;">逆転して抜き去った！</span>（現在 ${absCurr}位リード）`;
       }
       if (prevDiff > 0 && currDiff < 0) {
         return `💥 <strong>${label}</strong> に <span style="color:#f87171;font-weight:bold;">逆転されました</span>（現在 ${absCurr}位差で追い上げ）`;
@@ -2522,156 +2522,155 @@
     document.getElementById('rkRival1Name').value = slot.r1Name;
     document.getElementById('rkRival2Name').value = slot.r2Name;
 
-      const r1Disp = getDisplayRivalName(slot, 1);
-      const r2Disp = getDisplayRivalName(slot, 2);
+    const r1Disp = getDisplayRivalName(slot, 1);
+    const r2Disp = getDisplayRivalName(slot, 2);
 
-      const sw1 = document.getElementById('rkSw1');
-      const sw2 = document.getElementById('rkSw2');
-      sw1.innerText = 'ライバルA';
-      sw2.innerText = 'ライバルB';
-      sw1.classList.toggle('active', rankStore.graphTarget === 1);
-      sw2.classList.toggle('active', rankStore.graphTarget === 2);
+    const sw1 = document.getElementById('rkSw1');
+    const sw2 = document.getElementById('rkSw2');
+    sw1.innerText = 'ライバルA';
+    sw2.innerText = 'ライバルB';
+    sw1.classList.toggle('active', rankStore.graphTarget === 1);
+    sw2.classList.toggle('active', rankStore.graphTarget === 2);
 
-      const judgeEl = document.getElementById('rkJudgeArea');
-      if (slot.records.length === 0) {
-        judgeEl.innerHTML = 'あなたの順位と相手の順位（1人または2人）を入力して記録してください';
-      } else {
-        const latest = slot.records[slot.records.length - 1];
-        const msgs = [];
-        if (latest.r1 !== null) {
-          const prevR1Rec = [...slot.records.slice(0, -1)].reverse().find(x => x.r1 !== null);
-          const prevDiff1 = prevR1Rec ? (prevR1Rec.r1 - prevR1Rec.my) : null;
-          msgs.push(formatDiffJudge(r1Disp, prevDiff1, latest.r1 - latest.my, '#67e8f9'));
-        }
-        if (latest.r2 !== null) {
-          const prevR2Rec = [...slot.records.slice(0, -1)].reverse().find(x => x.r2 !== null);
-          const prevDiff2 = prevR2Rec ? (prevR2Rec.r2 - prevR2Rec.my) : null;
-          msgs.push(formatDiffJudge(r2Disp, prevDiff2, latest.r2 - latest.my, '#c084fc'));
-        }
-        judgeEl.innerHTML = msgs.join('<br>');
+    const judgeEl = document.getElementById('rkJudgeArea');
+    if (slot.records.length === 0) {
+      judgeEl.innerHTML = 'あなたの順位と相手の順位（1人または2人）を入力して記録してください';
+    } else {
+      const latest = slot.records[slot.records.length - 1];
+      const msgs = [];
+      if (latest.r1 !== null) {
+        const prevR1Rec = [...slot.records.slice(0, -1)].reverse().find(x => x.r1 !== null);
+        const prevDiff1 = prevR1Rec ? (prevR1Rec.r1 - prevR1Rec.my) : null;
+        msgs.push(formatDiffJudge(r1Disp, prevDiff1, latest.r1 - latest.my, '#67e8f9'));
       }
-
-      const graphEl = document.getElementById('rkGraphArea');
-      graphEl.innerHTML = '';
-      const targetKey = rankStore.graphTarget === 1 ? 'r1' : 'r2';
-      const validRecs = slot.records.filter(r => r[targetKey] !== null);
-
-      if (validRecs.length === 0) {
-        graphEl.innerHTML = '<div class="rk-zero-line"></div>';
-        const emptyMsg = document.createElement('div');
-        emptyMsg.style.cssText = 'font-size:0.8rem; color:#9c9283; z-index:2;';
-        emptyMsg.innerText = `${rankStore.graphTarget === 1 ? 'ライバルA' : 'ライバルB'} の記録がまだありません`;
-        graphEl.appendChild(emptyMsg);
-      } else {
-        const diffs = validRecs.map(r => r[targetKey] - r.my); // +がリード(上), -が追走(下)
-        const maxAbs = Math.max(1, ...diffs.map(d => Math.abs(d)));
-        const W = 460, H = 148, topY = 20, botY = 122, midY = (topY + botY) / 2, halfH = (botY - topY) / 2;
-        const leftX = 56, rightX = W - 22;
-        const plotW = rightX - leftX;
-        const stepX = validRecs.length === 1 ? 0 : plotW / (validRecs.length - 1);
-
-        let maxLeadIdx = -1, maxLeadVal = 0;
-        let maxChaseIdx = -1, maxChaseVal = 0;
-        diffs.forEach((d, idx) => {
-          if (d > maxLeadVal) { maxLeadVal = d; maxLeadIdx = idx; }
-          if (d < maxChaseVal) { maxChaseVal = d; maxChaseIdx = idx; }
-        });
-        const lastIdx = validRecs.length - 1;
-
-        const pts = validRecs.map((r, idx) => {
-          const diff = diffs[idx];
-          const x = validRecs.length === 1 ? (leftX + rightX) / 2 : Number((leftX + idx * stepX).toFixed(1));
-          const ratio = diff / maxAbs;
-          const y = Number((midY - ratio * halfH).toFixed(1));
-          const d = new Date(r.ts);
-          const dateLabel = `${d.getMonth() + 1}/${d.getDate()}`;
-          return { x, y, diff, dateLabel, idx };
-        });
-
-        const polyPts = pts.map(p => `${p.x},${p.y}`).join(' ');
-        const lineColor = rankStore.graphTarget === 1 ? '#67e8f9' : '#c084fc';
-        const firstDate = pts[0].dateLabel;
-        const lastDate = pts[lastIdx].dateLabel;
-
-        let svgHtml = `
-          <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" style="display:block; overflow:visible;">
-
-            <line x1="${leftX}" y1="${topY}" x2="${rightX}" y2="${topY}" stroke="#2b2419" stroke-width="1" />
-            <line x1="${leftX}" y1="${midY}" x2="${rightX}" y2="${midY}" stroke="#6b593e" stroke-width="1" stroke-dasharray="4 3" />
-            <line x1="${leftX}" y1="${botY}" x2="${rightX}" y2="${botY}" stroke="#2b2419" stroke-width="1" />
-            <line x1="${leftX}" y1="${topY}" x2="${leftX}" y2="${botY}" stroke="#4a3f2f" stroke-width="1" />
-
-            <text x="${leftX - 5}" y="${topY + 4}" text-anchor="end" fill="#facc15" font-size="10" font-weight="bold">+${maxAbs}</text>
-            <text x="${leftX - 5}" y="${midY + 3}" text-anchor="end" fill="#9c9283" font-size="10">0</text>
-            <text x="${leftX - 5}" y="${botY + 3}" text-anchor="end" fill="${lineColor}" font-size="10" font-weight="bold">-${maxAbs}</text>
-
-            <text x="${leftX}" y="${H - 3}" text-anchor="start" fill="#bdb3a2" font-size="10">${firstDate}</text>
-            <text x="${(leftX + rightX) / 2}" y="${H - 3}" text-anchor="middle" fill="#9c9283" font-size="10">全${pts.length}回推移</text>
-            <text x="${rightX}" y="${H - 3}" text-anchor="end" fill="#bdb3a2" font-size="10">${lastDate}</text>
-        `;
-
-        if (pts.length >= 2) {
-          const zeroRatio = Math.round(((midY - topY) / (botY - topY)) * 100);
-          svgHtml += `
-            <defs>
-              <linearGradient id="rkLineGrad" x1="0" y1="${topY}" x2="0" y2="${botY}" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#facc15" />
-                <stop offset="${zeroRatio}%" stop-color="#facc15" />
-                <stop offset="${zeroRatio}%" stop-color="${lineColor}" />
-                <stop offset="100%" stop-color="${lineColor}" />
-              </linearGradient>
-            </defs>
-            <polyline fill="none" stroke="url(#rkLineGrad)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyPts}" />
-          `;
-        }
-
-        pts.forEach(p => {
-          const isLast = p.idx === lastIdx;
-          const isFirst = p.idx === 0;
-          const isPeakLead = p.idx === maxLeadIdx;
-          const isPeakChase = p.idx === maxChaseIdx;
-          const isSpecial = isLast || isPeakLead || isPeakChase;
-
-          if (pts.length > 20 && !isSpecial && !isFirst) return;
-
-          const isLead = p.diff > 0;
-          const isChase = p.diff < 0;
-          const dotColor = isLead ? '#facc15' : (isChase ? lineColor : '#ffffff');
-          const rSize = isLast ? 5 : (isSpecial ? 4 : 3);
-
-          svgHtml += `<circle cx="${p.x}" cy="${p.y}" r="${rSize}" fill="${dotColor}" stroke="#0f0d0b" stroke-width="1.4" />`;
-
-          if (isSpecial) {
-            const diffStr = isLead ? `+${p.diff}` : `${p.diff}`;
-            const labelY = isLead ? (p.y - 7) : (isChase ? (p.y + 14) : (p.y - 7));
-            const anchor = isLast ? 'end' : (p.x < leftX + 25 ? 'start' : 'middle');
-            const fWeight = isLast ? 'bold' : 'normal';
-            const fSize = isLast ? 11 : 9.5;
-            svgHtml += `<text x="${p.x}" y="${labelY}" text-anchor="${anchor}" fill="${dotColor}" font-size="${fSize}" font-weight="${fWeight}">${diffStr}</text>`;
-          }
-        });
-
-        svgHtml += `</svg>`;
-        graphEl.innerHTML = svgHtml;
+      if (latest.r2 !== null) {
+        const prevR2Rec = [...slot.records.slice(0, -1)].reverse().find(x => x.r2 !== null);
+        const prevDiff2 = prevR2Rec ? (prevR2Rec.r2 - prevR2Rec.my) : null;
+        msgs.push(formatDiffJudge(r2Disp, prevDiff2, latest.r2 - latest.my, '#c084fc'));
       }
-
-      const histEl = document.getElementById('rkHistArea');
-      if (slot.records.length === 0) {
-        histEl.innerHTML = '<div style="color:#9c9283;">履歴はまだありません</div>';
-      } else {
-        histEl.innerHTML = '';
-        slot.records.slice().reverse().forEach(r => {
-          const line = document.createElement('div');
-          const d1 = r.r1 !== null ? (r.r1 - r.my) : 0;
-          const d2 = r.r2 !== null ? (r.r2 - r.my) : 0;
-          const p1 = r.r1 !== null ? ` ／ ${r1Disp}:${r.r1}位(${d1 > 0 ? '+' + d1 : d1})` : '';
-          const p2 = r.r2 !== null ? ` ／ ${r2Disp}:${r.r2}位(${d2 > 0 ? '+' + d2 : d2})` : '';
-          const m = r.memo ? ` [${r.memo}]` : '';
-          line.textContent = `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
-          histEl.appendChild(line);
-        });
-      }
+      judgeEl.innerHTML = msgs.join('<br>');
     }
+
+    const graphEl = document.getElementById('rkGraphArea');
+    graphEl.innerHTML = '';
+    const targetKey = rankStore.graphTarget === 1 ? 'r1' : 'r2';
+    const validRecs = slot.records.filter(r => r[targetKey] !== null);
+
+    if (validRecs.length === 0) {
+      graphEl.innerHTML = '<div class="rk-zero-line"></div>';
+      const emptyMsg = document.createElement('div');
+      emptyMsg.style.cssText = 'font-size:0.8rem; color:#9c9283; z-index:2;';
+      emptyMsg.innerText = `${rankStore.graphTarget === 1 ? 'ライバルA' : 'ライバルB'} の記録がまだありません`;
+      graphEl.appendChild(emptyMsg);
+    } else {
+      const diffs = validRecs.map(r => r[targetKey] - r.my);
+      const maxAbs = Math.max(1, ...diffs.map(d => Math.abs(d)));
+      const W = 460, H = 148, topY = 20, botY = 122, midY = (topY + botY) / 2, halfH = (botY - topY) / 2;
+      const leftX = 62, rightX = W - 22;
+      const plotW = rightX - leftX;
+      const stepX = validRecs.length === 1 ? 0 : plotW / (validRecs.length - 1);
+
+      let maxLeadIdx = -1, maxLeadVal = 0;
+      let maxChaseIdx = -1, maxChaseVal = 0;
+      diffs.forEach((d, idx) => {
+        if (d > maxLeadVal) { maxLeadVal = d; maxLeadIdx = idx; }
+        if (d < maxChaseVal) { maxChaseVal = d; maxChaseIdx = idx; }
+      });
+      const lastIdx = validRecs.length - 1;
+
+      const pts = validRecs.map((r, idx) => {
+        const diff = diffs[idx];
+        const x = validRecs.length === 1 ? (leftX + rightX) / 2 : Number((leftX + idx * stepX).toFixed(1));
+        const ratio = diff / maxAbs;
+        const y = Number((midY - ratio * halfH).toFixed(1));
+        const d = new Date(r.ts);
+        const dateLabel = `${d.getMonth() + 1}/${d.getDate()}`;
+        return { x, y, diff, dateLabel, idx };
+      });
+
+      const polyPts = pts.map(p => `${p.x},${p.y}`).join(' ');
+      const lineColor = rankStore.graphTarget === 1 ? '#67e8f9' : '#c084fc';
+      const dimColor = rankStore.graphTarget === 1 ? '#1e424d' : '#3b2452';
+      const firstDate = pts[0].dateLabel;
+      const lastDate = pts[lastIdx].dateLabel;
+
+      let svgHtml = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" style="display:block; overflow:visible;">
+          <line x1="${leftX}" y1="${topY}" x2="${rightX}" y2="${topY}" stroke="#2b2419" stroke-width="1" />
+          <line x1="${leftX}" y1="${midY}" x2="${rightX}" y2="${midY}" stroke="#6b593e" stroke-width="1" stroke-dasharray="4 3" />
+          <line x1="${leftX}" y1="${botY}" x2="${rightX}" y2="${botY}" stroke="#2b2419" stroke-width="1" />
+          <line x1="${leftX}" y1="${topY}" x2="${leftX}" y2="${botY}" stroke="#4a3f2f" stroke-width="1" />
+
+          <text x="${leftX - 8}" y="${topY + 4}" text-anchor="end" fill="#facc15" font-size="10" font-weight="bold">+${maxAbs}</text>
+          <text x="${leftX - 8}" y="${midY + 3}" text-anchor="end" fill="#9c9283" font-size="10">0</text>
+          <text x="${leftX - 8}" y="${botY + 3}" text-anchor="end" fill="${lineColor}" font-size="10" font-weight="bold">-${maxAbs}</text>
+
+          <text x="${leftX}" y="${H - 3}" text-anchor="start" fill="#bdb3a2" font-size="10">${firstDate}</text>
+          <text x="${(leftX + rightX) / 2}" y="${H - 3}" text-anchor="middle" fill="#9c9283" font-size="10">全${pts.length}回推移</text>
+          <text x="${rightX}" y="${H - 3}" text-anchor="end" fill="#bdb3a2" font-size="10">${lastDate}</text>
+      `;
+
+      if (pts.length >= 2) {
+        const zeroRatio = Math.round(((midY - topY) / (botY - topY)) * 100);
+        svgHtml += `
+          <defs>
+            <linearGradient id="rkLineGrad" x1="0" y1="${topY}" x2="0" y2="${botY}" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#facc15" />
+              <stop offset="${zeroRatio}%" stop-color="#facc15" />
+              <stop offset="${zeroRatio}%" stop-color="${dimColor}" />
+              <stop offset="100%" stop-color="${lineColor}" />
+            </linearGradient>
+          </defs>
+          <polyline fill="none" stroke="url(#rkLineGrad)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${polyPts}" />
+        `;
+      }
+
+      pts.forEach(p => {
+        const isLast = p.idx === lastIdx;
+        const isFirst = p.idx === 0;
+        const isPeakLead = p.idx === maxLeadIdx;
+        const isPeakChase = p.idx === maxChaseIdx;
+        const isSpecial = isLast || isFirst || isPeakLead || isPeakChase;
+
+        if (!isSpecial) return;
+
+        const isLead = p.diff > 0;
+        const isChase = p.diff < 0;
+        const dotColor = isLead ? '#facc15' : (isChase ? lineColor : '#ffffff');
+        const rSize = isLast ? 5 : 4;
+
+        svgHtml += `<circle cx="${p.x}" cy="${p.y}" r="${rSize}" fill="${dotColor}" stroke="#0f0d0b" stroke-width="1.4" />`;
+
+        const diffStr = isLead ? `+${p.diff}` : `${p.diff}`;
+        const labelY = isLead ? (p.y - 7) : (isChase ? (p.y + 14) : (p.y - 7));
+        const anchor = isLast ? 'end' : (isFirst || p.x < leftX + 25 ? 'start' : 'middle');
+        const fWeight = isLast ? 'bold' : 'normal';
+        const fSize = isLast ? 11 : 9.5;
+        svgHtml += `<text x="${p.x}" y="${labelY}" text-anchor="${anchor}" fill="${dotColor}" font-size="${fSize}" font-weight="${fWeight}">${diffStr}</text>`;
+      });
+
+      svgHtml += `</svg>`;
+      graphEl.innerHTML = svgHtml;
+    }
+
+    const histEl = document.getElementById('rkHistArea');
+    if (slot.records.length === 0) {
+      histEl.innerHTML = '<div style="color:#9c9283;">履歴はまだありません</div>';
+    } else {
+      histEl.innerHTML = '';
+      slot.records.slice().reverse().forEach(r => {
+        const line = document.createElement('div');
+        const d1 = r.r1 !== null ? (r.r1 - r.my) : 0;
+        const d2 = r.r2 !== null ? (r.r2 - r.my) : 0;
+        const p1 = r.r1 !== null ? ` ／ ${r1Disp}:${r.r1}位(${d1 > 0 ? '+' + d1 : d1})` : '';
+        const p2 = r.r2 !== null ? ` ／ ${r2Disp}:${r.r2}位(${d2 > 0 ? '+' + d2 : d2})` : '';
+        const m = r.memo ? ` [${r.memo}]` : '';
+        line.textContent = `[${nowStr(r.ts)}] あなた:${r.my}位${p1}${p2}${m}`;
+        histEl.appendChild(line);
+      });
+    }
+  }
+
     function saveRankImage() {
       const slot = getCurrentRankSlot();
       const targetKey = rankStore.graphTarget === 1 ? 'r1' : 'r2';
@@ -2684,6 +2683,7 @@
       const slotLabel = rankStore.activeSlot === 0 ? 'メインキャラ' : 'サブキャラ';
       const rivalLabel = rankStore.graphTarget === 1 ? 'ライバルA' : 'ライバルB';
       const lineColor = rankStore.graphTarget === 1 ? '#67e8f9' : '#c084fc';
+      const dimColor = rankStore.graphTarget === 1 ? '#1e424d' : '#3b2452';
 
       const canvas = document.createElement('canvas');
       canvas.width = 600;
@@ -2765,7 +2765,7 @@
       const diffs = validRecs.map(r => r[targetKey] - r.my);
       const maxAbs = Math.max(1, ...diffs.map(d => Math.abs(d)));
       const topY = gy + 28, botY = gy + gh - 34, midY = (topY + botY) / 2, halfH = (botY - topY) / 2;
-      const leftX = gx + 54, rightX = gx + gw - 28;
+      const leftX = gx + 60, rightX = gx + gw - 28;
       const plotW = rightX - leftX;
       const stepX = validRecs.length === 1 ? 0 : plotW / (validRecs.length - 1);
 
@@ -2783,9 +2783,9 @@
 
       ctx.font = 'bold 12px sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#facc15'; ctx.fillText(`+${maxAbs}`, leftX - 8, topY + 4);
-      ctx.fillStyle = '#9c9283'; ctx.fillText('0', leftX - 8, midY + 4);
-      ctx.fillStyle = lineColor;  ctx.fillText(`-${maxAbs}`, leftX - 8, botY + 4);
+      ctx.fillStyle = '#facc15'; ctx.fillText(`+${maxAbs}`, leftX - 10, topY + 4);
+      ctx.fillStyle = '#9c9283'; ctx.fillText('0', leftX - 10, midY + 4);
+      ctx.fillStyle = lineColor;  ctx.fillText(`-${maxAbs}`, leftX - 10, botY + 4);
 
       ctx.textAlign = 'center';
       ctx.font = '11px sans-serif';
@@ -2793,7 +2793,6 @@
       ctx.fillText(`${firstD.getMonth()+1}/${firstD.getDate()}`, leftX, gy + gh - 10);
       ctx.fillText('上＝リード / 下＝追い上げ', (leftX + rightX) / 2, gy + gh - 10);
       ctx.fillText(`${lastD.getMonth()+1}/${lastD.getDate()}`, rightX, gy + gh - 10);
-
       let maxLeadIdx = -1, maxLeadVal = 0, maxChaseIdx = -1, maxChaseVal = 0;
       diffs.forEach((d, idx) => {
         if (d > maxLeadVal) { maxLeadVal = d; maxLeadIdx = idx; }
@@ -2813,7 +2812,7 @@
         const zRatio = Math.max(0, Math.min(1, (midY - topY) / (botY - topY)));
         lineGrad.addColorStop(0, '#facc15');
         lineGrad.addColorStop(zRatio, '#facc15');
-        lineGrad.addColorStop(zRatio, lineColor);
+        lineGrad.addColorStop(zRatio, dimColor);
         lineGrad.addColorStop(1, lineColor);
 
         ctx.strokeStyle = lineGrad;
@@ -2828,13 +2827,16 @@
       pts.forEach(p => {
         const isLast = p.idx === lastIdx;
         const isFirst = p.idx === 0;
-        const isSpecial = isLast || p.idx === maxLeadIdx || p.idx === maxChaseIdx;
-        if (pts.length > 20 && !isSpecial && !isFirst) return;
+        const isPeakLead = p.idx === maxLeadIdx;
+        const isPeakChase = p.idx === maxChaseIdx;
+        const isSpecial = isLast || isFirst || isPeakLead || isPeakChase;
+
+        if (!isSpecial) return;
 
         const isLead = p.diff > 0;
         const isChase = p.diff < 0;
         const dotColor = isLead ? '#facc15' : (isChase ? lineColor : '#ffffff');
-        const rSize = isLast ? 5.5 : (isSpecial ? 4.2 : 3.2);
+        const rSize = isLast ? 5.5 : 4.2;
 
         ctx.fillStyle = dotColor;
         ctx.strokeStyle = '#0f0d0b';
@@ -2844,14 +2846,12 @@
         ctx.fill();
         ctx.stroke();
 
-        if (isSpecial) {
-          const diffStr = isLead ? `+${p.diff}` : `${p.diff}`;
-          const labelY = isLead ? (p.y - 9) : (isChase ? (p.y + 17) : (p.y - 9));
-          ctx.textAlign = isLast ? 'right' : (p.x < leftX + 25 ? 'left' : 'center');
-          ctx.font = isLast ? 'bold 13px sans-serif' : '11px sans-serif';
-          ctx.fillStyle = dotColor;
-          ctx.fillText(diffStr, p.x, labelY);
-        }
+        const diffStr = isLead ? `+${p.diff}` : `${p.diff}`;
+        const labelY = isLead ? (p.y - 9) : (isChase ? (p.y + 17) : (p.y - 9));
+        ctx.textAlign = isLast ? 'right' : (isFirst || p.x < leftX + 25 ? 'left' : 'center');
+        ctx.font = isLast ? 'bold 12px sans-serif' : '11px sans-serif';
+        ctx.fillStyle = dotColor;
+        ctx.fillText(diffStr, p.x, labelY);
       });
 
       const latestRec = validRecs[lastIdx];
@@ -2888,6 +2888,7 @@
       a.download = `godius_rank_${slotLabel}_${getDateKey(0)}.png`;
       a.click();
     }
+
     renderRankUI();
 
   </script>
